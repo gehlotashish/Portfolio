@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #f6f5ff;
+    color: #111827;
+    overflow-x: hidden;
+  }
+}
+
+@keyframes gradient-pan {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.gradient-text-hero {
+  background: linear-gradient(90deg, #38bdf8 0%, #6366f1 35%, #c084fc 68%, #38bdf8 100%);
+  background-size: 200% auto;
+  animation: gradient-pan 6s ease infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-btn {
+  background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 55%, #a855f7 100%);
+  background-size: 150% auto;
+  transition: background-position 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+}
+
+.gradient-btn:hover {
+  background-position: right center;
+  background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 55%, #9333ea 100%);
+}
+
+.hero-bg-mesh {
+  background-color: #090d24;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(99, 102, 241, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 82% 28%, rgba(168, 85, 247, 0.30) 0%, transparent 48%),
+    radial-gradient(circle at 55% 78%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+    linear-gradient(135deg, #070b1e 0%, #101638 48%, #1d1546 100%);
+}
+
+.footer-bg-mesh {
+  background-color: #090d24;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.25) 0%, transparent 45%),
+    radial-gradient(circle at 85% 35%, rgba(168, 85, 247, 0.26) 0%, transparent 50%),
+    linear-gradient(135deg, #070b1e 0%, #11183c 55%, #1f1649 100%);
+}
+
+/* Infinite smooth horizontal marquee for Skills Carousel */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.skills-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.skills-marquee-container:hover .skills-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Hide scrollbars cleanly where custom scroll arrows are used */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-text-hero {
+    animation: none;
+  }
+}

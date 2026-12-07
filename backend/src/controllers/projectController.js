@@ -1,0 +1,126 @@
+import Project from '../models/Project.js';
+import { removeLocalUploadIfManaged } from '../utils/fileCleanup.js';
+
+const parseListField = (value) => {
+  if (Array.isArray(value)) return value.map((v) => String(v).trim()).filter(Boolean);
+  if (typeof value === 'string') {
+    return value
+      .split(',')
+      .map((v) => v.trim())
+      .filter(Boolean);
+  }
+  return [];
+};
+
+export const getProjects = async (req, res, next) => {
+  try {
+    const filter = {};
+    if (req.query.featured === 'true') {
+      filter.featured = true;
+    }
+    const projects = await Project.find(filter).sort({ featured: -1, order: 1, createdAt: -1 });
+    res.json({ success: true, data: projects });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getProjectById = async (req, res, next) => {
+  try {
+    const project = await Project.findById(req.params.id);
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+    res.json({ success: true, data: project });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createProject = async (req, res, next) => {
+  try {
+    const payload = {
+      title: req.body.title,
+      category: req.body.category,
+      description: req.body.description,
+      technologies: parseListField(req.body.technologies),
+      features: parseListField(req.body.features),
+      imageUrl: req.file ? `/uploads/${req.file.filename}` : req.body.imageUrl || '',
+      liveUrl: req.body.liveUrl || '',
+      githubUrl: req.body.githubUrl || '',
+      featured: req.body.featured === true || req.body.featured === 'true',
+      order: Number(req.body.order) || 0,
+    };
+
+    const project = await Project.create(payload);
+    res.status(201).json({ success: true, data: project });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateProject = async (req, res, next) => {
+  try {
+    const existing = await Project.findById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+
+    const updates = { ...req.body };
+    if (req.body.technologies !== undefined) {
+      updates.technologies = parseListField(req.body.technologies);
+    }
+    if (req.body.features !== undefined) {
+      updates.features = parseListField(req.body.features);
+    }
+    if (req.body.featured !== undefined) {
+      updates.featured = req.body.featured === true || req.body.featured === 'true';
+    }
+    if (req.body.order !== undefined) {
+      updates.order = Number(req.body.order) || 0;
+    }
+    if (req.file) {
+      updates.imageUrl = `/uploads/${req.file.filename}`;
+    }
+
+    const project = await Project.findByIdAndUpdate(req.params.id, updates, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (req.file && existing.imageUrl && existing.imageUrl !== updates.imageUrl) {
+      removeLocalUploadIfManaged(existing.imageUrl);
+    }
+
+    res.json({ success: true, data: project });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const toggleFeaturedProject = async (req, res, next) => {
+  try {
+    const project = await Project.findById(req.params.id);
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+    project.featured = !project.featured;
+    await project.save();
+    res.json({ success: true, data: project });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteProject = async (req, res, next) => {
+  try {
+    const project = await Project.findByIdAndDelete(req.params.id);
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+    removeLocalUploadIfManaged(project.imageUrl);
+    res.json({ success: true, message: 'Project deleted' });
+  } catch (error) {
+    next(error);
+  }
+};

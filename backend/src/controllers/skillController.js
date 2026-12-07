@@ -1,0 +1,9 @@
+import Skill from '../models/Skill.js';
+import { createCrudHandlers } from '../utils/crudFactory.js';
+
+const handlers = createCrudHandlers(Skill, 'Skill', { order: 1, createdAt: 1 });
+
+export const getSkills = handlers.getAll;
+export const createSkill = handlers.create;
+export const updateSkill = handlers.update;
+export const deleteSkill = handlers.remove;
