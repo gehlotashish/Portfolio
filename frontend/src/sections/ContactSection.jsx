@@ -232,6 +232,7 @@ export default function ContactSection({ config }) {
                       type="text"
                       required
                       maxLength={100}
+                      autoComplete="name"
                       placeholder="Your Name"
                       value={formData.fullName}
                       onChange={handleChange}
@@ -248,6 +249,7 @@ export default function ContactSection({ config }) {
                       name="email"
                       type="email"
                       required
+                      autoComplete="email"
                       placeholder="Your Email"
                       value={formData.email}
                       onChange={handleChange}
@@ -266,6 +268,7 @@ export default function ContactSection({ config }) {
                     type="text"
                     required
                     maxLength={160}
+                    autoComplete="off"
                     placeholder="Subject"
                     value={formData.subject}
                     onChange={handleChange}
@@ -292,6 +295,7 @@ export default function ContactSection({ config }) {
                     rows={4}
                     required
                     maxLength={3000}
+                    autoComplete="off"
                     placeholder="Your Message"
                     value={formData.message}
                     onChange={handleChange}

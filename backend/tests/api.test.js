@@ -53,7 +53,7 @@ const run = async () => {
     );
     console.log('✓ Production frontend CORS origin verified');
 
-    assert.strictEqual(health.status, 'ok');
+    assert.strictEqual(health.status, 'OK');
     assert.ok(projects.data.length >= 3);
     assert.ok(skills.data.length >= 15);
     assert.ok(exp.data.length >= 1);

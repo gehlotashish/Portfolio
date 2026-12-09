@@ -78,7 +78,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     success: true,
     service: 'portfolio-api',
-    status: 'ok',
+    status: 'OK',
     timestamp: new Date().toISOString(),
   });
 });
