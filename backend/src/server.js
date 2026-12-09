@@ -34,10 +34,22 @@ app.use(
   })
 );
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+// Keep the deployed frontend as a safe fallback so a missing Vercel
+// environment variable does not make every public API request fail CORS.
+// CLIENT_URL may contain a comma-separated list for local/preview deployments.
+const configuredOrigins = (
+  process.env.CLIENT_URL ||
+  'http://localhost:5173'
+)
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
+const allowedOrigins = [
+  ...new Set([
+    ...configuredOrigins,
+    'https://portfolio-frontend-zeta-jet.vercel.app',
+  ]),
+];
 
 const isProduction = process.env.NODE_ENV === 'production';
 

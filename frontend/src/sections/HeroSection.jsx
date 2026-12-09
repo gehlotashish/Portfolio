@@ -158,7 +158,7 @@ export default function HeroSection({ config }) {
             </motion.div>
           </motion.div>
 
-          {/* Right 3D Developer Illustration with Floating Animation */}
+          {/* Right Hero Developer Portrait with Floating Animation */}
           <motion.div
             initial={{ opacity: 0, scale: 0.92, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -201,7 +201,7 @@ export default function HeroSection({ config }) {
                 React • Node • MongoDB
               </motion.div>
 
-              {/* Softly Floating Masked Illustration */}
+              {/* Softly Floating Masked Portrait */}
               <motion.div
                 animate={{ y: [-4, 4, -4] }}
                 transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
@@ -209,7 +209,7 @@ export default function HeroSection({ config }) {
               >
                 <img
                   src="/images/hero-dev.jpg"
-                  alt="3D Developer working at desk with laptop and floating code icons"
+                  alt="Ashish Gehlot working at desk with laptop and code icons"
                   fetchPriority="high"
                   className="w-full h-auto object-cover block"
                 />

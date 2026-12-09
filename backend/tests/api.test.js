@@ -44,6 +44,15 @@ const run = async () => {
       fetch(`${BASE}/education`).then((r) => r.json()),
     ]);
 
+    const corsRes = await fetch(`${BASE}/config`, {
+      headers: { Origin: 'https://portfolio-frontend-zeta-jet.vercel.app' },
+    });
+    assert.strictEqual(
+      corsRes.headers.get('access-control-allow-origin'),
+      'https://portfolio-frontend-zeta-jet.vercel.app'
+    );
+    console.log('✓ Production frontend CORS origin verified');
+
     assert.strictEqual(health.status, 'ok');
     assert.ok(projects.data.length >= 3);
     assert.ok(skills.data.length >= 15);

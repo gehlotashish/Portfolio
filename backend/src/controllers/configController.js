@@ -30,6 +30,19 @@ export const getOrCreateConfig = async () => {
   return config;
 };
 
+const mergeConfigWithEnv = (config = {}) => ({
+  email: config.email || process.env.CONTACT_EMAIL || '',
+  phone: config.phone || process.env.CONTACT_PHONE || '',
+  location: config.location || 'Indore, Madhya Pradesh, India',
+  githubUrl: config.githubUrl || process.env.GITHUB_URL || '',
+  linkedinUrl: config.linkedinUrl || process.env.LINKEDIN_URL || '',
+  yearsOfLearning: config.yearsOfLearning || process.env.YEARS_OF_LEARNING || '',
+  internshipExperience: config.internshipExperience || '5 Months',
+  projectsCountOverride: config.projectsCountOverride || '',
+  technologiesCountOverride: config.technologiesCountOverride || '',
+  cvUrl: config.cvUrl || '',
+});
+
 export const getPublicConfig = async (req, res, next) => {
   try {
     const [config, projectCount, skillCount] = await Promise.all([
@@ -38,19 +51,21 @@ export const getPublicConfig = async (req, res, next) => {
       Skill.countDocuments(),
     ]);
 
+    const resolved = mergeConfigWithEnv(config);
+
     res.json({
       success: true,
       data: {
-        email: config.email || process.env.CONTACT_EMAIL || '',
-        phone: config.phone || process.env.CONTACT_PHONE || '',
-        location: config.location || 'Indore, Madhya Pradesh, India',
-        githubUrl: config.githubUrl || process.env.GITHUB_URL || '',
-        linkedinUrl: config.linkedinUrl || process.env.LINKEDIN_URL || '',
-        yearsOfLearning: config.yearsOfLearning || process.env.YEARS_OF_LEARNING || '',
-        internshipExperience: config.internshipExperience || '5 Months',
-        projectsCount: config.projectsCountOverride || String(projectCount),
-        technologiesCount: config.technologiesCountOverride || String(skillCount),
-        cvUrl: config.cvUrl || '',
+        email: resolved.email,
+        phone: resolved.phone,
+        location: resolved.location,
+        githubUrl: resolved.githubUrl,
+        linkedinUrl: resolved.linkedinUrl,
+        yearsOfLearning: resolved.yearsOfLearning,
+        internshipExperience: resolved.internshipExperience,
+        projectsCount: resolved.projectsCountOverride || String(projectCount),
+        technologiesCount: resolved.technologiesCountOverride || String(skillCount),
+        cvUrl: resolved.cvUrl,
       },
     });
   } catch (error) {
@@ -98,6 +113,7 @@ export const updateConfig = async (req, res, next) => {
 export const downloadCv = async (req, res, next) => {
   try {
     const config = await getOrCreateConfig();
+    res.setHeader('Cache-Control', 'no-store');
 
     if (config.cvUrl && config.cvUrl.startsWith('/uploads/')) {
       const filePath = path.join(uploadsDir, path.basename(config.cvUrl));
@@ -106,14 +122,31 @@ export const downloadCv = async (req, res, next) => {
       }
     }
 
-    const [projects, skills, experiences, educations] = await Promise.all([
-      Project.find().sort({ featured: -1, order: 1 }),
-      Skill.find().sort({ order: 1 }),
-      Experience.find().sort({ order: 1 }),
-      Education.find().sort({ order: 1 }),
+    const [projects, skills, experiences, rawEducations] = await Promise.all([
+      Project.find().sort({ featured: -1, order: 1 }).lean(),
+      Skill.find().sort({ order: 1 }).lean(),
+      Experience.find().sort({ order: 1 }).lean(),
+      Education.find().sort({ order: 1, createdAt: -1 }).lean(),
     ]);
 
-    buildCvPdfStream(res, { config, projects, skills, experiences, educations });
+    const educations = rawEducations.map((item, idx) =>
+      idx === 0
+        ? {
+            ...item,
+            institution: item.institution || process.env.COLLEGE_NAME || '',
+            university: item.university || process.env.UNIVERSITY_NAME || '',
+            passingYear: item.passingYear || process.env.PASSING_YEAR || '',
+          }
+        : item
+    );
+
+    await buildCvPdfStream(res, {
+      config: mergeConfigWithEnv(config),
+      projects,
+      skills,
+      experiences,
+      educations,
+    });
   } catch (error) {
     next(error);
   }

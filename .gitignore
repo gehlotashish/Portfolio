@@ -10,8 +10,12 @@ dist/
 # Environment variables
 .env
 .env.local
+.env.production
+.env.*.local
 backend/.env
+backend/.env.production
 frontend/.env
+frontend/.env.production
 
 # Uploads & Logs
 backend/uploads/*
