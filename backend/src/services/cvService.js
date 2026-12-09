@@ -23,12 +23,40 @@ const SOFT_SKILLS = [
 
 const CERTIFICATIONS = [
   {
-    title: 'HackerRank – Software Engineer Intern Certification',
-    date: 'Dec 2024',
+    title: 'Frontend Developer (React) Certification - HackerRank',
+    date: 'Dec 2025 | hackerrank.com/certificates/iframe/85993a173035',
+  },
+  {
+    title: 'Software Engineer Intern Certification - HackerRank',
+    date: 'Dec 2024 | hackerrank.com/certificates/iframe/0ca3d77b20e3',
   },
 ];
 
-const HOBBIES = ['Playing & watching cricket', 'Editing & designing'];
+const HOBBIES = ['Editing & Designing'];
+
+const RESUME_EDUCATION = [
+  {
+    degree: 'B.Tech - Computer Science',
+    university: 'RGPV',
+    institution: 'BM College Of Technology',
+    duration: '2024 - 2025',
+    score: '7.0',
+  },
+  {
+    degree: 'Class XII - Science',
+    university: 'MPBSE',
+    institution: 'Malwa Public Higher Secondary',
+    duration: '2019 - 2020',
+    score: '6.5',
+  },
+  {
+    degree: 'Class X - Science',
+    university: 'CBSE',
+    institution: 'Innovative International',
+    duration: '2017 - 2018',
+    score: '6.5',
+  },
+];
 
 const formatLinkDisplay = (url = '') =>
   String(url)
@@ -63,6 +91,7 @@ const groupSkillsForResume = (skills = []) => {
     Frontend: [],
     Backend: [],
     Database: [],
+    'AI & Integrations': [],
     Tools: [],
   };
 
@@ -78,10 +107,30 @@ const groupSkillsForResume = (skills = []) => {
     buckets.Tools.push('Jira');
   }
 
+  const addIfMissing = (bucket, items) => {
+    items.forEach((item) => {
+      if (!buckets[bucket].some((existing) => existing.toLowerCase() === item.toLowerCase())) {
+        buckets[bucket].push(item);
+      }
+    });
+  };
+
+  addIfMissing('Frontend', ['HTML5', 'CSS3', 'JavaScript (ES6+)', 'React.js', 'Tailwind CSS']);
+  addIfMissing('Backend', ['Node.js', 'Express.js', 'REST APIs', 'JWT Authentication']);
+  addIfMissing('Database', ['MongoDB', 'Mongoose']);
+  addIfMissing('AI & Integrations', [
+    'Generative AI Integration',
+    'LLM APIs',
+    'Prompt Engineering',
+    'AI-Powered Assistants',
+  ]);
+  addIfMissing('Tools', ['Git', 'GitHub', 'VS Code', 'Postman', 'Figma', 'Jira', 'Vercel', 'Razorpay']);
+
   return [
     { label: 'Frontend', items: buckets.Frontend },
     { label: 'Backend & APIs', items: buckets.Backend },
     { label: 'Database', items: buckets.Database },
+    { label: 'AI & Integrations', items: buckets['AI & Integrations'] },
     { label: 'Tools & Platforms', items: buckets.Tools },
     { label: 'Soft Skills', items: SOFT_SKILLS },
   ].filter((row) => row.items.length > 0);
@@ -153,7 +202,7 @@ const drawBullet = (doc, text, contentWidth, options = {}) => {
     .fillColor(COLORS.accent)
     .font('Helvetica-Bold')
     .fontSize(fontSize)
-    .text('\u2022', PAGE_MARGIN_X + indent, startY, { lineBreak: false });
+    .text('-', PAGE_MARGIN_X + indent, startY, { lineBreak: false });
 
   doc
     .fillColor(color)
@@ -180,6 +229,15 @@ const drawInlineContactRow = (doc, items, startY) => {
       });
       x += sepWidth;
     }
+    const iconWidth = item.icon ? 13 : 0;
+    if (item.icon) {
+      doc
+        .fillColor(COLORS.accent)
+        .font('Helvetica-Bold')
+        .fontSize(7.2)
+        .text(item.icon, x, startY + 0.3, { width: iconWidth, lineBreak: false });
+    }
+    x += iconWidth;
     const labelWidth = doc.widthOfString(item.label);
     doc.fillColor(item.url ? COLORS.link : COLORS.body).text(item.label, x, startY, {
       width: labelWidth + 2,
@@ -187,7 +245,7 @@ const drawInlineContactRow = (doc, items, startY) => {
       link: item.url || undefined,
       underline: Boolean(item.url),
     });
-    x += labelWidth;
+    x += labelWidth + 2;
   });
 
   return startY + 13;
@@ -233,21 +291,32 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
 
       let nextY = doc.y + 5;
 
+      const contactEmail = config?.email || 'gehlotashish5000@gmail.com';
+      const contactPhone = config?.phone || '+91 62638 91490';
       const primaryContacts = [
-        { label: config?.location || 'Indore, Madhya Pradesh, India', url: '' },
-        config?.email ? { label: config.email, url: `mailto:${config.email}` } : null,
-        config?.phone ? { label: config.phone, url: `tel:${config.phone.replace(/\s+/g, '')}` } : null,
+        { icon: 'L', label: config?.location || 'Indore, Madhya Pradesh, India', url: '' },
+        { icon: 'T', label: contactPhone, url: `tel:${contactPhone.replace(/\s+/g, '')}` },
+        { icon: '@', label: contactEmail, url: `mailto:${contactEmail}` },
       ].filter(Boolean);
 
       nextY = drawInlineContactRow(doc, primaryContacts, nextY);
 
       const profileLinks = [
-        config?.githubUrl
-          ? { label: `GitHub: ${formatLinkDisplay(config.githubUrl)}`, url: config.githubUrl }
-          : null,
-        config?.linkedinUrl
-          ? { label: `LinkedIn: ${formatLinkDisplay(config.linkedinUrl)}`, url: config.linkedinUrl }
-          : null,
+        {
+          icon: 'W',
+          label: 'portfolio-frontend-zeta-jet.vercel.app',
+          url: 'https://portfolio-frontend-zeta-jet.vercel.app',
+        },
+        {
+          icon: 'GH',
+          label: `github.com/gehlotashish`,
+          url: config?.githubUrl || 'https://github.com/gehlotashish',
+        },
+        {
+          icon: 'in',
+          label: 'linkedin.com/in/ashish-gehlot-9133b6270',
+          url: config?.linkedinUrl || 'https://linkedin.com/in/ashish-gehlot-9133b6270',
+        },
       ].filter(Boolean);
 
       nextY = drawInlineContactRow(doc, profileLinks, nextY);
@@ -261,14 +330,14 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
         .stroke();
       doc.y = headerRuleY + 7;
 
-      // 1. Objective / Summary
-      drawSectionHeader(doc, 'Objective', contentWidth);
+      // 1. Summary
+      drawSectionHeader(doc, 'Summary', contentWidth);
       doc
         .fillColor(COLORS.body)
         .font('Helvetica')
         .fontSize(8.9)
         .text(
-          'B.Tech Computer Science graduate and Full Stack MERN Developer with hands-on experience building responsive, scalable web applications using React.js, JavaScript (ES6+), Node.js, Express.js, and MongoDB. Completed a 5-month Web Development Internship at WEBELEVATE Technologies, delivering clean UI architectures and production-ready web solutions.',
+          'B.Tech Computer Science graduate and Full Stack MERN Developer with hands-on experience building responsive, AI-integrated, and scalable web applications using React.js, JavaScript (ES6+), Node.js, Express.js, and MongoDB. Completed a 5-month Web Development Internship at WEBELEVATE Technologies, delivering clean UI architectures and production-ready web solutions.',
           PAGE_MARGIN_X,
           doc.y,
           { width: contentWidth, lineGap: 1.5 }
@@ -283,7 +352,7 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
             .fillColor(COLORS.ink)
             .font('Helvetica-Bold')
             .fontSize(8.8)
-            .text(`\u2022  ${row.label}: `, PAGE_MARGIN_X + 6, doc.y, {
+            .text(`-  ${row.label}: `, PAGE_MARGIN_X + 6, doc.y, {
               width: contentWidth - 6,
               continued: true,
             })
@@ -295,13 +364,15 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
       }
 
       // 3. Education
-      const sortedEducations = sortEducationsForResume(educations);
+      const sortedEducations = sortEducationsForResume(
+        educations?.length >= 3 ? educations : RESUME_EDUCATION
+      );
       if (sortedEducations.length > 0) {
         drawSectionHeader(doc, 'Education', contentWidth);
         sortedEducations.forEach((edu) => {
           const degreeTitle = edu.university ? `${edu.degree} (${edu.university})` : edu.degree;
           const yearLabel = edu.duration || edu.passingYear || '';
-          drawSplitRow(doc, `\u2022  ${degreeTitle}`, yearLabel, contentWidth, {
+          drawSplitRow(doc, `-  ${degreeTitle}`, yearLabel, contentWidth, {
             indent: 4,
             leftSize: 9.1,
             rightSize: 8.6,
@@ -325,7 +396,7 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
       if (experiences?.length > 0) {
         drawSectionHeader(doc, 'Experience', contentWidth);
         experiences.forEach((exp) => {
-          const roleLine = `\u2022  ${exp.position} — ${exp.company}`;
+          const roleLine = `-  ${exp.position} - ${exp.company}`;
           drawSplitRow(doc, roleLine, exp.duration || '', contentWidth, {
             indent: 4,
             leftSize: 9.2,
@@ -353,12 +424,15 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
       }
 
       // 5. Projects
-      if (projects?.length > 0) {
+      const resumeProjects = (projects || [])
+        .filter((project) => !/personal portfolio/i.test(project.title || ''))
+        .slice(0, 3);
+      if (resumeProjects.length > 0) {
         drawSectionHeader(doc, 'Projects', contentWidth);
-        projects.slice(0, 4).forEach((proj) => {
+        resumeProjects.forEach((proj) => {
           const titleLine = proj.category
-            ? `\u2022  ${proj.title} — ${proj.category}`
-            : `\u2022  ${proj.title}`;
+            ? `-  ${proj.title} - ${proj.category}`
+            : `-  ${proj.title}`;
           const liveDisplay = proj.liveUrl ? formatLinkDisplay(proj.liveUrl) : '';
 
           drawSplitRow(doc, titleLine, liveDisplay, contentWidth, {
@@ -400,7 +474,7 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
       // 6. Certifications & Achievements
       drawSectionHeader(doc, 'Certifications & Achievements', contentWidth);
       CERTIFICATIONS.forEach((cert) => {
-        drawSplitRow(doc, `\u2022  ${cert.title}`, cert.date, contentWidth, {
+        drawSplitRow(doc, `-  ${cert.title}`, cert.date, contentWidth, {
           indent: 4,
           leftSize: 8.9,
           leftFont: 'Helvetica-Bold',
@@ -416,7 +490,7 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
         .font('Helvetica')
         .fontSize(8.7)
         .text(
-          HOBBIES.map((h) => `\u2022  ${h}`).join('      '),
+          HOBBIES.map((h) => `-  ${h}`).join('      '),
           PAGE_MARGIN_X + 6,
           doc.y,
           { width: contentWidth - 6 }
