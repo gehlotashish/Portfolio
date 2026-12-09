@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const uploadsDir = path.resolve(__dirname, '../../uploads');
+const isVercel = process.env.VERCEL === '1' || process.env.VERCEL === 'true';
 
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
@@ -45,7 +46,9 @@ const pdfFileFilter = (req, file, cb) => {
 };
 
 export const uploadProjectImage = multer({
-  storage,
+  // Vercel's deployment filesystem is read-only. Keep project images in
+  // memory there so the controller can persist them with the project record.
+  storage: isVercel ? multer.memoryStorage() : storage,
   fileFilter: imageFileFilter,
   limits: { fileSize: 5 * 1024 * 1024 },
 });

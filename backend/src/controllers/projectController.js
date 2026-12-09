@@ -12,6 +12,14 @@ const parseListField = (value) => {
   return [];
 };
 
+const getUploadedImageUrl = (file) => {
+  if (!file) return '';
+  if (file.buffer) {
+    return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
+  }
+  return `/uploads/${file.filename}`;
+};
+
 export const getProjects = async (req, res, next) => {
   try {
     const filter = {};
@@ -45,7 +53,7 @@ export const createProject = async (req, res, next) => {
       description: req.body.description,
       technologies: parseListField(req.body.technologies),
       features: parseListField(req.body.features),
-      imageUrl: req.file ? `/uploads/${req.file.filename}` : req.body.imageUrl || '',
+      imageUrl: req.file ? getUploadedImageUrl(req.file) : req.body.imageUrl || '',
       liveUrl: req.body.liveUrl || '',
       githubUrl: req.body.githubUrl || '',
       featured: req.body.featured === true || req.body.featured === 'true',
@@ -80,7 +88,7 @@ export const updateProject = async (req, res, next) => {
       updates.order = Number(req.body.order) || 0;
     }
     if (req.file) {
-      updates.imageUrl = `/uploads/${req.file.filename}`;
+      updates.imageUrl = getUploadedImageUrl(req.file);
     }
 
     const project = await Project.findByIdAndUpdate(req.params.id, updates, {
