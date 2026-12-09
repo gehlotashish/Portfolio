@@ -44,13 +44,9 @@ export const adminApi = {
 
   // Projects
   createProject: (formData) =>
-    api
-      .post('/projects', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
-      .then((r) => r.data.data),
+    api.post('/projects', formData).then((r) => r.data.data),
   updateProject: (id, formData) =>
-    api
-      .put(`/projects/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } })
-      .then((r) => r.data.data),
+    api.put(`/projects/${id}`, formData).then((r) => r.data.data),
   toggleProjectFeatured: (id) => api.patch(`/projects/${id}/featured`).then((r) => r.data.data),
   deleteProject: (id) => api.delete(`/projects/${id}`).then((r) => r.data),
 
@@ -76,10 +72,8 @@ export const adminApi = {
 
   // Site Config
   updateConfig: (data) => {
-    const isFormData = data instanceof FormData;
-    return api
-      .put('/config', data, isFormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined)
-      .then((r) => r.data.data);
+    // Let Axios/browser set the multipart boundary automatically for FormData.
+    return api.put('/config', data).then((r) => r.data.data);
   },
 };
 
