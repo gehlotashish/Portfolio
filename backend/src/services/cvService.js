@@ -25,14 +25,18 @@ const CERTIFICATIONS = [
   {
     title: 'Frontend Developer (React) Certification - HackerRank',
     date: 'Dec 2025 | hackerrank.com/certificates/iframe/85993a173035',
+    url: 'https://www.hackerrank.com/certificates/iframe/85993a173035',
   },
   {
     title: 'Software Engineer Intern Certification - HackerRank',
     date: 'Dec 2024 | hackerrank.com/certificates/iframe/0ca3d77b20e3',
+    url: 'https://www.hackerrank.com/certificates/iframe/0ca3d77b20e3',
   },
 ];
 
 const HOBBIES = ['Editing & Designing'];
+const SUMMARY =
+  'B.Tech Computer Science graduate and Full Stack MERN Developer with hands-on experience building responsive, AI-integrated, and scalable web applications using React.js, JavaScript (ES6+), Node.js, Express.js, and MongoDB. Completed a 5-month Web Development Internship at WEBELEVATE Technologies, delivering clean UI architectures and production-ready web solutions.';
 
 const RESUME_EDUCATION = [
   {
@@ -63,6 +67,25 @@ const formatLinkDisplay = (url = '') =>
     .trim()
     .replace(/^https?:\/\/(www\.)?/i, '')
     .replace(/\/+$/, '');
+
+const parseLines = (value = '') =>
+  String(value)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+const getResumeCertifications = (config = {}) => {
+  const custom = parseLines(config.resumeCertificationsText).map((line) => {
+    const [title, date = '', url = ''] = line.split('|').map((part) => part.trim());
+    return { title, date, url };
+  });
+  return custom.length ? custom : CERTIFICATIONS;
+};
+
+const getResumeHobbies = (config = {}) => {
+  const custom = parseLines(config.resumeHobbiesText);
+  return custom.length ? custom : HOBBIES;
+};
 
 const formatScoreLabel = (score = '') => {
   const clean = String(score).trim();
@@ -162,6 +185,7 @@ const drawSplitRow = (doc, leftText, rightText, contentWidth, options = {}) => {
     rightSize = 8.8,
     rightColor = COLORS.muted,
     rightLink = '',
+    leftLink = '',
     indent = 0,
   } = options;
 
@@ -192,6 +216,8 @@ const drawSplitRow = (doc, leftText, rightText, contentWidth, options = {}) => {
     .fontSize(leftSize)
     .text(leftText, PAGE_MARGIN_X + indent, startY, {
       width: leftWidth,
+      link: leftLink || undefined,
+      underline: Boolean(leftLink),
     });
 };
 
@@ -216,39 +242,31 @@ const drawBullet = (doc, text, contentWidth, options = {}) => {
 
 const drawInlineContactRow = (doc, items, startY) => {
   if (!items.length) return startY;
-  let x = PAGE_MARGIN_X;
-  const separator = '   |   ';
-  doc.font('Helvetica').fontSize(8.8);
-  const sepWidth = doc.widthOfString(separator);
+  let y = startY;
 
-  items.forEach((item, idx) => {
-    if (idx > 0) {
-      doc.fillColor(COLORS.muted).text(separator, x, startY, {
-        width: sepWidth + 2,
-        lineBreak: false,
-      });
-      x += sepWidth;
-    }
+  items.forEach((item) => {
+    let x = PAGE_MARGIN_X;
     const iconWidth = item.icon ? 13 : 0;
     if (item.icon) {
       doc
         .fillColor(COLORS.accent)
         .font('Helvetica-Bold')
         .fontSize(7.2)
-        .text(item.icon, x, startY + 0.3, { width: iconWidth, lineBreak: false });
+        .text(item.icon, x, y + 0.3, { width: iconWidth, lineBreak: false });
     }
     x += iconWidth;
     const labelWidth = doc.widthOfString(item.label);
-    doc.fillColor(item.url ? COLORS.link : COLORS.body).text(item.label, x, startY, {
+    doc.fillColor(item.url ? COLORS.link : COLORS.body).text(item.label, x, y, {
       width: labelWidth + 2,
       lineBreak: false,
       link: item.url || undefined,
       underline: Boolean(item.url),
     });
     x += labelWidth + 2;
+    y += 12;
   });
 
-  return startY + 13;
+  return y;
 };
 
 export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educations }) =>
@@ -304,8 +322,8 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
       const profileLinks = [
         {
           icon: 'W',
-          label: 'portfolio-frontend-zeta-jet.vercel.app',
-          url: 'https://portfolio-frontend-zeta-jet.vercel.app',
+          label: formatLinkDisplay(config?.portfolioUrl || 'https://portfolio-frontend-zeta-jet.vercel.app'),
+          url: config?.portfolioUrl || 'https://portfolio-frontend-zeta-jet.vercel.app',
         },
         {
           icon: 'GH',
@@ -337,7 +355,7 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
         .font('Helvetica')
         .fontSize(8.9)
         .text(
-          'B.Tech Computer Science graduate and Full Stack MERN Developer with hands-on experience building responsive, AI-integrated, and scalable web applications using React.js, JavaScript (ES6+), Node.js, Express.js, and MongoDB. Completed a 5-month Web Development Internship at WEBELEVATE Technologies, delivering clean UI architectures and production-ready web solutions.',
+          config?.resumeSummary || SUMMARY,
           PAGE_MARGIN_X,
           doc.y,
           { width: contentWidth, lineGap: 1.5 }
@@ -473,12 +491,13 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
 
       // 6. Certifications & Achievements
       drawSectionHeader(doc, 'Certifications & Achievements', contentWidth);
-      CERTIFICATIONS.forEach((cert) => {
+      getResumeCertifications(config).forEach((cert) => {
         drawSplitRow(doc, `-  ${cert.title}`, cert.date, contentWidth, {
           indent: 4,
           leftSize: 8.9,
           leftFont: 'Helvetica-Bold',
           rightSize: 8.6,
+          leftLink: cert.url,
         });
         doc.moveDown(0.15);
       });
@@ -490,7 +509,7 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
         .font('Helvetica')
         .fontSize(8.7)
         .text(
-          HOBBIES.map((h) => `-  ${h}`).join('      '),
+          getResumeHobbies(config).map((h) => `-  ${h}`).join('      '),
           PAGE_MARGIN_X + 6,
           doc.y,
           { width: contentWidth - 6 }

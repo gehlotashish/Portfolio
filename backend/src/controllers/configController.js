@@ -36,11 +36,15 @@ const mergeConfigWithEnv = (config = {}) => ({
   location: config.location || 'Indore, Madhya Pradesh, India',
   githubUrl: config.githubUrl || process.env.GITHUB_URL || '',
   linkedinUrl: config.linkedinUrl || process.env.LINKEDIN_URL || '',
+  portfolioUrl: config.portfolioUrl || 'https://portfolio-frontend-zeta-jet.vercel.app',
   yearsOfLearning: config.yearsOfLearning || process.env.YEARS_OF_LEARNING || '',
   internshipExperience: config.internshipExperience || '5 Months',
   projectsCountOverride: config.projectsCountOverride || '',
   technologiesCountOverride: config.technologiesCountOverride || '',
   cvUrl: config.cvUrl || '',
+  resumeSummary: config.resumeSummary || '',
+  resumeCertificationsText: config.resumeCertificationsText || '',
+  resumeHobbiesText: config.resumeHobbiesText || '',
 });
 
 export const getPublicConfig = async (req, res, next) => {
@@ -61,11 +65,15 @@ export const getPublicConfig = async (req, res, next) => {
         location: resolved.location,
         githubUrl: resolved.githubUrl,
         linkedinUrl: resolved.linkedinUrl,
+        portfolioUrl: resolved.portfolioUrl,
         yearsOfLearning: resolved.yearsOfLearning,
         internshipExperience: resolved.internshipExperience,
         projectsCount: resolved.projectsCountOverride || String(projectCount),
         technologiesCount: resolved.technologiesCountOverride || String(skillCount),
         cvUrl: resolved.cvUrl,
+        resumeSummary: resolved.resumeSummary,
+        resumeCertificationsText: resolved.resumeCertificationsText,
+        resumeHobbiesText: resolved.resumeHobbiesText,
       },
     });
   } catch (error) {
@@ -82,11 +90,15 @@ export const updateConfig = async (req, res, next) => {
       'location',
       'githubUrl',
       'linkedinUrl',
+      'portfolioUrl',
       'yearsOfLearning',
       'internshipExperience',
       'projectsCountOverride',
       'technologiesCountOverride',
       'cvUrl',
+      'resumeSummary',
+      'resumeCertificationsText',
+      'resumeHobbiesText',
     ];
 
     editableFields.forEach((field) => {

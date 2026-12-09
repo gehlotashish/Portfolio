@@ -57,6 +57,26 @@ const siteConfigSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    portfolioUrl: {
+      type: String,
+      trim: true,
+      default: 'https://portfolio-frontend-zeta-jet.vercel.app',
+    },
+    resumeSummary: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    resumeCertificationsText: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    resumeHobbiesText: {
+      type: String,
+      trim: true,
+      default: '',
+    },
   },
   { timestamps: true }
 );

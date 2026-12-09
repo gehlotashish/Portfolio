@@ -9,8 +9,12 @@ export default function AdminSettingsTab({ config, onRefresh, notify }) {
     location: config?.location || 'Indore, Madhya Pradesh, India',
     githubUrl: config?.githubUrl || '',
     linkedinUrl: config?.linkedinUrl || '',
+    portfolioUrl: config?.portfolioUrl || 'https://portfolio-frontend-zeta-jet.vercel.app',
     yearsOfLearning: config?.yearsOfLearning || '',
     internshipExperience: config?.internshipExperience || '5 Months',
+    resumeSummary: config?.resumeSummary || '',
+    resumeCertificationsText: config?.resumeCertificationsText || '',
+    resumeHobbiesText: config?.resumeHobbiesText || 'Editing & Designing',
   });
   const [cvFile, setCvFile] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -90,6 +94,16 @@ export default function AdminSettingsTab({ config, onRefresh, notify }) {
             />
           </div>
           <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Portfolio URL</label>
+            <input
+              type="url"
+              placeholder="https://your-portfolio.vercel.app"
+              value={form.portfolioUrl}
+              onChange={(e) => setForm({ ...form, portfolioUrl: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+            />
+          </div>
+          <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">Years of Learning</label>
             <input
               placeholder="e.g. 3+"
@@ -104,6 +118,47 @@ export default function AdminSettingsTab({ config, onRefresh, notify }) {
               placeholder="e.g. 5 Months"
               value={form.internshipExperience}
               onChange={(e) => setForm({ ...form, internshipExperience: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+            />
+          </div>
+        </div>
+
+        <div className="border-t border-slate-100 pt-5 space-y-4">
+          <div>
+            <h4 className="font-display font-bold text-base text-[#131936]">Resume Content</h4>
+            <p className="text-xs text-slate-500 mt-1">
+              These fields update the auto-generated resume. Existing Projects, Skills, Experience, and Education tabs also appear in the resume.
+            </p>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Summary</label>
+            <textarea
+              rows={5}
+              placeholder="Write your professional summary"
+              value={form.resumeSummary}
+              onChange={(e) => setForm({ ...form, resumeSummary: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">
+              Certifications (one per line: Title | Date | Clickable URL)
+            </label>
+            <textarea
+              rows={4}
+              placeholder="Frontend Developer (React) Certification | Dec 2025 | https://..."
+              value={form.resumeCertificationsText}
+              onChange={(e) => setForm({ ...form, resumeCertificationsText: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Hobbies (one per line)</label>
+            <textarea
+              rows={2}
+              placeholder="Editing & Designing"
+              value={form.resumeHobbiesText}
+              onChange={(e) => setForm({ ...form, resumeHobbiesText: e.target.value })}
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
             />
           </div>
