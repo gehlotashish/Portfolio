@@ -63,17 +63,19 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
     e.preventDefault();
     try {
       setSaving(true);
-      const fd = new FormData();
-      Object.entries(form).forEach(([k, v]) => fd.append(k, String(v)));
+      // Use JSON for normal saves. Only use multipart when a new image is
+      // selected, avoiding Vercel's multipart parsing path unnecessarily.
+      const payload = imageFile ? new FormData() : { ...form };
       if (imageFile) {
-        fd.append('image', imageFile);
+        Object.entries(form).forEach(([k, v]) => payload.append(k, String(v)));
+        payload.append('image', imageFile);
       }
 
       if (editingId) {
-        await adminApi.updateProject(editingId, fd);
+        await adminApi.updateProject(editingId, payload);
         notify('success', 'Project updated successfully');
       } else {
-        await adminApi.createProject(fd);
+        await adminApi.createProject(payload);
         notify('success', 'Project created successfully');
       }
       setShowForm(false);
