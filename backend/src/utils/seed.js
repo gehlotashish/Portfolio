@@ -117,16 +117,51 @@ const initialSkills = [
   { name: 'Figma', category: 'Tools', iconKey: 'figma', accentColor: '#F24E1E', order: 15 },
 ];
 
-export const seedDatabaseIfEmpty = async () => {
+const syncAdminAccount = async () => {
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@ashishgehlot.dev').toLowerCase().trim();
-  const adminPassword = process.env.ADMIN_PASSWORD || 'ChangeMe@2026';
+  const envPassword = process.env.ADMIN_PASSWORD;
+  const adminPassword = envPassword || 'ChangeMe@2026';
   const adminName = process.env.ADMIN_NAME || 'Ashish Gehlot';
+  const shouldSyncFromEnv = String(process.env.SYNC_ADMIN_FROM_ENV || '').trim().toLowerCase() === 'true';
 
-  const existingAdmin = await Admin.findOne({ email: adminEmail });
+  let existingAdmin = await Admin.findOne({ email: adminEmail }).select('+password');
+
+  if (!existingAdmin && shouldSyncFromEnv && (await Admin.countDocuments()) === 1) {
+    existingAdmin = await Admin.findOne().select('+password');
+  }
+
   if (!existingAdmin) {
     await Admin.create({ name: adminName, email: adminEmail, password: adminPassword });
     console.log(`Seeded admin account: ${adminEmail}`);
+    return;
   }
+
+  if (!shouldSyncFromEnv) {
+    return;
+  }
+
+  let modified = false;
+  if (existingAdmin.email !== adminEmail) {
+    existingAdmin.email = adminEmail;
+    modified = true;
+  }
+  if (process.env.ADMIN_NAME && existingAdmin.name !== adminName) {
+    existingAdmin.name = adminName;
+    modified = true;
+  }
+  if (envPassword && !(await existingAdmin.comparePassword(envPassword))) {
+    existingAdmin.password = envPassword;
+    modified = true;
+  }
+
+  if (modified) {
+    await existingAdmin.save();
+    console.log(`Synced admin account from environment: ${adminEmail}`);
+  }
+};
+
+export const seedDatabaseIfEmpty = async () => {
+  await syncAdminAccount();
 
   if ((await Project.countDocuments()) === 0) {
     await Project.insertMany(initialProjects);
