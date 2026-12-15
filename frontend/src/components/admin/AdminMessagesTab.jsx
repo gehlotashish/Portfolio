@@ -1,10 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Mail, MailOpen, Reply, Search, Trash2 } from 'lucide-react';
 import { adminApi } from '../../services/api';
+import ConfirmDialog from './ConfirmDialog';
+
+const PAGE_SIZE = 5;
 
 export default function AdminMessagesTab({ messages, onRefresh, notify }) {
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [busyId, setBusyId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const counts = useMemo(
     () => ({
@@ -30,24 +37,43 @@ export default function AdminMessagesTab({ messages, onRefresh, notify }) {
     });
   }, [messages, filter, query]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredMessages.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+
+  useEffect(() => {
+    setPage(1);
+  }, [filter, query]);
+
+  const paginatedMessages = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredMessages.slice(start, start + PAGE_SIZE);
+  }, [filteredMessages, currentPage]);
+
   const handleToggleRead = async (msg) => {
     try {
+      setBusyId(msg._id);
       await adminApi.markMessageRead(msg._id, !msg.isRead);
       notify('success', msg.isRead ? 'Marked as unread' : 'Marked as read');
       onRefresh();
     } catch (err) {
       notify('error', err.response?.data?.message || 'Failed to update message');
+    } finally {
+      setBusyId(null);
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this message permanently?')) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await adminApi.deleteMessage(id);
+      setDeleting(true);
+      await adminApi.deleteMessage(deleteTarget._id);
       notify('success', 'Message deleted');
+      setDeleteTarget(null);
       onRefresh();
     } catch (err) {
       notify('error', err.response?.data?.message || 'Failed to delete message');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -102,7 +128,7 @@ export default function AdminMessagesTab({ messages, onRefresh, notify }) {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredMessages.map((msg) => (
+          {paginatedMessages.map((msg) => (
             <div
               key={msg._id}
               className={`bg-white rounded-2xl border p-5 shadow-sm space-y-3 ${
@@ -143,16 +169,18 @@ export default function AdminMessagesTab({ messages, onRefresh, notify }) {
                   </a>
                   <button
                     type="button"
+                    disabled={busyId === msg._id}
                     onClick={() => handleToggleRead(msg)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 disabled:opacity-60"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>{msg.isRead ? 'Mark Unread' : 'Mark as Read'}</span>
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(msg._id)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100"
+                    disabled={busyId === msg._id}
+                    onClick={() => setDeleteTarget(msg)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 disabled:opacity-60"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete</span>
@@ -165,8 +193,44 @@ export default function AdminMessagesTab({ messages, onRefresh, notify }) {
               </p>
             </div>
           ))}
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between pt-2">
+              <p className="text-xs text-slate-500">
+                Page {currentPage} of {totalPages} ({filteredMessages.length} messages)
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Message"
+        message={`Delete message "${deleteTarget?.subject || ''}" from ${deleteTarget?.fullName || ''}?`}
+        confirmLabel="Delete Message"
+        busy={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

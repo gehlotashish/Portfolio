@@ -1,7 +1,21 @@
-import { useEffect, useState } from 'react';
-import { Edit2, Plus, Star, Trash2, Upload, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Edit2, Eye, Layers, Plus, Search, Star, Trash2, Upload, X } from 'lucide-react';
 import { adminApi } from '../../services/api';
 import { resolveMediaUrl } from '../../utils/media';
+import ConfirmDialog from './ConfirmDialog';
+import ProjectModal from '../ProjectModal';
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const isSafeHttpUrl = (val) => {
+  if (!val || !val.trim()) return true;
+  try {
+    const parsed = new URL(val.trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
 
 const EMPTY_FORM = {
   title: '',
@@ -23,6 +37,26 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [saving, setSaving] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [featuredFilter, setFeaturedFilter] = useState('all');
+  const [viewingProject, setViewingProject] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [brokenImages, setBrokenImages] = useState({});
+
+  const filteredProjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return projects.filter((proj) => {
+      if (featuredFilter === 'featured' && !proj.featured) return false;
+      if (featuredFilter === 'standard' && proj.featured) return false;
+      if (!q) return true;
+      return (
+        proj.title?.toLowerCase().includes(q) ||
+        proj.category?.toLowerCase().includes(q) ||
+        (proj.technologies || []).some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  }, [projects, searchQuery, featuredFilter]);
 
   useEffect(() => {
     if (!imageFile) {
@@ -59,8 +93,44 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
     setShowForm(true);
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setImageFile(null);
+      return;
+    }
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      notify('error', 'Only JPG, JPEG, PNG, and WEBP images are allowed.');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      notify('error', 'Image size must be 5 MB or less.');
+      e.target.value = '';
+      return;
+    }
+    setImageFile(file);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const techList = form.technologies
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (techList.length === 0) {
+      notify('error', 'Please enter at least one technology.');
+      return;
+    }
+    if (!isSafeHttpUrl(form.liveUrl)) {
+      notify('error', 'Live Demo URL must start with http:// or https://.');
+      return;
+    }
+    if (!isSafeHttpUrl(form.githubUrl)) {
+      notify('error', 'GitHub URL must start with http:// or https://.');
+      return;
+    }
+
     try {
       setSaving(true);
       // Use JSON for normal saves. Only use multipart when a new image is
@@ -79,6 +149,7 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
         notify('success', 'Project created successfully');
       }
       setShowForm(false);
+      setImageFile(null);
       onRefresh();
     } catch (err) {
       notify('error', err.response?.data?.message || 'Failed to save project');
@@ -97,20 +168,24 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this project permanently?')) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await adminApi.deleteProject(id);
+      setDeleting(true);
+      await adminApi.deleteProject(deleteTarget._id);
       notify('success', 'Project deleted');
+      setDeleteTarget(null);
       onRefresh();
     } catch (err) {
       notify('error', err.response?.data?.message || 'Failed to delete project');
+    } finally {
+      setDeleting(false);
     }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h3 className="font-display font-bold text-xl text-[#131936]">Project Management</h3>
           <p className="text-xs text-slate-500">
@@ -125,6 +200,40 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
           <Plus className="w-4 h-4" />
           <span>Add Project</span>
         </button>
+      </div>
+
+      {/* Search & Filter */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full sm:w-72">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            placeholder="Search projects or tech..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+          />
+        </div>
+        <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1">
+          {[
+            { id: 'all', label: `All (${projects.length})` },
+            { id: 'featured', label: `Featured (${projects.filter((p) => p.featured).length})` },
+            { id: 'standard', label: `Standard (${projects.filter((p) => !p.featured).length})` },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setFeaturedFilter(item.id)}
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                featuredFilter === item.id
+                  ? 'gradient-btn text-white'
+                  : 'text-slate-600 hover:text-indigo-700'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {showForm && (
@@ -210,9 +319,9 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
               <span className="truncate">{imageFile ? imageFile.name : 'Upload Screenshot'}</span>
               <input
                 type="file"
-                accept="image/*"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                 className="hidden"
-                onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                onChange={handleImageChange}
               />
             </label>
             <input
@@ -235,12 +344,23 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
           </div>
 
           {(previewUrl || form.imageUrl) && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-2 w-48">
-              <img
-                src={previewUrl || resolveMediaUrl(form.imageUrl)}
-                alt="Project preview"
-                className="w-full aspect-[16/10] object-cover rounded-lg"
-              />
+            <div className="flex items-start gap-3">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-2 w-48">
+                <img
+                  src={previewUrl || resolveMediaUrl(form.imageUrl)}
+                  alt="Project preview"
+                  className="w-full aspect-[16/10] object-cover rounded-lg"
+                />
+              </div>
+              {imageFile && (
+                <button
+                  type="button"
+                  onClick={() => setImageFile(null)}
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700"
+                >
+                  Clear File
+                </button>
+              )}
             </div>
           )}
 
@@ -263,62 +383,99 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
         </form>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {projects.map((proj) => (
-          <div
-            key={proj._id}
-            className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col"
-          >
-            <div className="aspect-[16/9] bg-slate-100 relative">
-              {proj.imageUrl && (
-                <img
-                  src={resolveMediaUrl(proj.imageUrl)}
-                  alt={proj.title}
-                  className="w-full h-full object-cover"
-                />
-              )}
-              <button
-                type="button"
-                onClick={() => handleToggleFeatured(proj._id)}
-                title="Toggle Featured"
-                className={`absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm ${
-                  proj.featured
-                    ? 'bg-amber-400 text-slate-900'
-                    : 'bg-white/90 text-slate-600'
-                }`}
+      {filteredProjects.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+          {projects.length === 0 ? 'No projects added yet.' : 'No projects match your search or filter.'}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredProjects.map((proj) => {
+            const imgSrc = resolveMediaUrl(proj.imageUrl);
+            const showFallback = !imgSrc || brokenImages[proj._id];
+
+            return (
+              <div
+                key={proj._id}
+                className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col"
               >
-                <Star className={`w-3.5 h-3.5 ${proj.featured ? 'fill-slate-900' : ''}`} />
-                <span>{proj.featured ? 'Featured' : 'Standard'}</span>
-              </button>
-            </div>
-            <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-semibold text-indigo-600 uppercase">{proj.category}</p>
-                <h4 className="font-display font-bold text-base text-[#131936]">{proj.title}</h4>
-                <p className="text-xs text-slate-600 mt-1 line-clamp-2">{proj.description}</p>
+                <div className="aspect-[16/9] bg-slate-100 relative">
+                  {!showFallback ? (
+                    <img
+                      src={imgSrc}
+                      alt={proj.title}
+                      onError={() => setBrokenImages((prev) => ({ ...prev, [proj._id]: true }))}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-1.5">
+                      <Layers className="w-7 h-7" />
+                      <span className="text-[11px] font-medium">No preview image</span>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleToggleFeatured(proj._id)}
+                    title="Toggle Featured"
+                    className={`absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm ${
+                      proj.featured
+                        ? 'bg-amber-400 text-slate-900'
+                        : 'bg-white/90 text-slate-600'
+                    }`}
+                  >
+                    <Star className={`w-3.5 h-3.5 ${proj.featured ? 'fill-slate-900' : ''}`} />
+                    <span>{proj.featured ? 'Featured' : 'Standard'}</span>
+                  </button>
+                </div>
+                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-semibold text-indigo-600 uppercase">{proj.category}</p>
+                    <h4 className="font-display font-bold text-base text-[#131936]">{proj.title}</h4>
+                    <p className="text-xs text-slate-600 mt-1 line-clamp-2">{proj.description}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => setViewingProject(proj)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>View</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(proj)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(proj)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => openEdit(proj)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100"
-                >
-                  <Edit2 className="w-3.5 h-3.5" />
-                  <span>Edit</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(proj._id)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Delete</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+            );
+          })}
+        </div>
+      )}
+
+      <ProjectModal project={viewingProject} onClose={() => setViewingProject(null)} />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Project"
+        message={`Permanently delete "${deleteTarget?.title || ''}"? This cannot be undone.`}
+        confirmLabel="Delete Project"
+        busy={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

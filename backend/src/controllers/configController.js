@@ -8,13 +8,33 @@ import Experience from '../models/Experience.js';
 import Education from '../models/Education.js';
 import { buildCvPdfStream } from '../services/cvService.js';
 import { removeLocalUploadIfManaged } from '../utils/fileCleanup.js';
+import { sanitizeUrlField } from '../utils/validation.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const uploadsDir = path.resolve(__dirname, '../../uploads');
 
-export const getOrCreateConfig = async () => {
-  let config = await SiteConfig.findOne({ key: 'primary' });
+const isValidPdfFile = (file) => {
+  if (!file) return false;
+  if (file.buffer) {
+    return file.buffer.subarray(0, 5).toString('utf8') === '%PDF-';
+  }
+  const fd = fs.openSync(file.path, 'r');
+  try {
+    const header = Buffer.alloc(5);
+    fs.readSync(fd, header, 0, 5, 0);
+    return header.toString('utf8') === '%PDF-';
+  } finally {
+    fs.closeSync(fd);
+  }
+};
+
+export const getOrCreateConfig = async ({ includeCvData = false } = {}) => {
+  const query = SiteConfig.findOne({ key: 'primary' });
+  if (includeCvData) {
+    query.select('+cvData');
+  }
+  let config = await query;
   if (!config) {
     config = await SiteConfig.create({
       key: 'primary',
@@ -42,6 +62,7 @@ const mergeConfigWithEnv = (config = {}) => ({
   projectsCountOverride: config.projectsCountOverride || '',
   technologiesCountOverride: config.technologiesCountOverride || '',
   cvUrl: config.cvUrl || '',
+  hasCustomCv: Boolean(config.cvUrl),
   resumeSummary: config.resumeSummary || '',
   resumeCertificationsText: config.resumeCertificationsText || '',
   resumeHobbiesText: config.resumeHobbiesText || '',
@@ -71,6 +92,7 @@ export const getPublicConfig = async (req, res, next) => {
         projectsCount: resolved.projectsCountOverride || String(projectCount),
         technologiesCount: resolved.technologiesCountOverride || String(skillCount),
         cvUrl: resolved.cvUrl,
+        hasCustomCv: resolved.hasCustomCv,
         resumeSummary: resolved.resumeSummary,
         resumeCertificationsText: resolved.resumeCertificationsText,
         resumeHobbiesText: resolved.resumeHobbiesText,
@@ -83,7 +105,8 @@ export const getPublicConfig = async (req, res, next) => {
 
 export const updateConfig = async (req, res, next) => {
   try {
-    const config = await getOrCreateConfig();
+    const config = await getOrCreateConfig({ includeCvData: true });
+    const urlFields = new Set(['githubUrl', 'linkedinUrl', 'portfolioUrl']);
     const editableFields = [
       'email',
       'phone',
@@ -95,7 +118,6 @@ export const updateConfig = async (req, res, next) => {
       'internshipExperience',
       'projectsCountOverride',
       'technologiesCountOverride',
-      'cvUrl',
       'resumeSummary',
       'resumeCertificationsText',
       'resumeHobbiesText',
@@ -103,29 +125,66 @@ export const updateConfig = async (req, res, next) => {
 
     editableFields.forEach((field) => {
       if (req.body[field] !== undefined) {
-        config[field] = String(req.body[field]).trim();
+        const val = String(req.body[field]).trim();
+        config[field] = urlFields.has(field)
+          ? sanitizeUrlField(val, { fieldName: field })
+          : val;
       }
     });
 
+    if (req.body.clearCv === true || req.body.clearCv === 'true') {
+      removeLocalUploadIfManaged(config.cvUrl);
+      config.cvUrl = '';
+      config.cvData = '';
+    }
+
     if (req.file) {
+      if (!isValidPdfFile(req.file)) {
+        if (req.file.filename) {
+          removeLocalUploadIfManaged(`/uploads/${req.file.filename}`);
+        }
+        const err = new Error('Uploaded CV must be a valid PDF file');
+        err.statusCode = 400;
+        throw err;
+      }
+
       const prevCvUrl = config.cvUrl;
-      config.cvUrl = `/uploads/${req.file.filename}`;
+      if (req.file.buffer) {
+        config.cvData = req.file.buffer.toString('base64');
+        config.cvUrl = '/api/config/cv';
+      } else {
+        config.cvData = '';
+        config.cvUrl = `/uploads/${req.file.filename}`;
+      }
       if (prevCvUrl && prevCvUrl !== config.cvUrl) {
         removeLocalUploadIfManaged(prevCvUrl);
       }
     }
 
     await config.save();
-    res.json({ success: true, data: config });
+    const safeConfig = config.toObject();
+    delete safeConfig.cvData;
+    safeConfig.hasCustomCv = Boolean(safeConfig.cvUrl);
+    res.json({ success: true, data: safeConfig });
   } catch (error) {
+    if (req.file?.filename) {
+      removeLocalUploadIfManaged(`/uploads/${req.file.filename}`);
+    }
     next(error);
   }
 };
 
 export const downloadCv = async (req, res, next) => {
   try {
-    const config = await getOrCreateConfig();
+    const config = await getOrCreateConfig({ includeCvData: true });
     res.setHeader('Cache-Control', 'no-store');
+
+    if (config.cvData) {
+      const pdfBuffer = Buffer.from(config.cvData, 'base64');
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'attachment; filename="Ashish_Gehlot_CV.pdf"');
+      return res.send(pdfBuffer);
+    }
 
     if (config.cvUrl && config.cvUrl.startsWith('/uploads/')) {
       const filePath = path.join(uploadsDir, path.basename(config.cvUrl));

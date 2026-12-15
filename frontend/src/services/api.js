@@ -4,7 +4,7 @@ const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 const api = axios.create({
   baseURL: API_BASE,
-  timeout: 4000,
+  timeout: 20000,
 });
 
 api.interceptors.request.use((config) => {
@@ -18,8 +18,13 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const requestUrl = String(error.config?.url || '');
+    const isCredentialCheck =
+      requestUrl.includes('/auth/login') || requestUrl.includes('/auth/password');
+
+    if (error.response?.status === 401 && !isCredentialCheck) {
       sessionStorage.removeItem('ag_admin_token');
+      window.dispatchEvent(new CustomEvent('ag:unauthorized'));
     }
     return Promise.reject(error);
   }

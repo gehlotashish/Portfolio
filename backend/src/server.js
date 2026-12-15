@@ -31,6 +31,12 @@ app.set('trust proxy', 1);
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+        'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+      },
+    },
   })
 );
 
@@ -74,6 +80,21 @@ app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 // Static uploads folder for project screenshots & uploaded CV PDFs
 app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
 
+let initPromise = null;
+
+const ensureInitialized = async () => {
+  if (!initPromise) {
+    initPromise = (async () => {
+      await connectDB();
+      await seedDatabaseIfEmpty();
+    })().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  return initPromise;
+};
+
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
@@ -81,6 +102,15 @@ app.get('/api/health', (req, res) => {
     status: 'OK',
     timestamp: new Date().toISOString(),
   });
+});
+
+app.use('/api', async (req, res, next) => {
+  try {
+    await ensureInitialized();
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.use('/api/auth', authRoutes);
@@ -110,8 +140,11 @@ app.use(errorHandler);
 const PORT = process.env.PORT || 5001;
 
 const startServer = async () => {
-  await connectDB();
-  await seedDatabaseIfEmpty();
+  try {
+    await ensureInitialized();
+  } catch {
+    process.exit(1);
+  }
   const server = app.listen(PORT, () => {
     console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
   });
@@ -128,4 +161,9 @@ const startServer = async () => {
   process.on('SIGTERM', () => shutdown('SIGTERM'));
 };
 
-startServer();
+const isVercel = process.env.VERCEL === '1' || process.env.VERCEL === 'true';
+if (!isVercel) {
+  startServer();
+}
+
+export default app;

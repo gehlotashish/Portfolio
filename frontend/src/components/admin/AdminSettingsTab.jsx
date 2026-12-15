@@ -1,22 +1,26 @@
-import { useState } from 'react';
-import { KeyRound, Save, Upload } from 'lucide-react';
-import { adminApi } from '../../services/api';
+import { useEffect, useState } from 'react';
+import { ExternalLink, KeyRound, Save, Trash2, Upload } from 'lucide-react';
+import { adminApi, portfolioApi } from '../../services/api';
+
+const MAX_CV_SIZE = 10 * 1024 * 1024;
+const buildFormState = (config) => ({
+  email: config?.email || '',
+  phone: config?.phone || '',
+  location: config?.location || 'Indore, Madhya Pradesh, India',
+  githubUrl: config?.githubUrl || '',
+  linkedinUrl: config?.linkedinUrl || '',
+  portfolioUrl: config?.portfolioUrl || 'https://portfolio-frontend-zeta-jet.vercel.app',
+  yearsOfLearning: config?.yearsOfLearning || '',
+  internshipExperience: config?.internshipExperience || '5 Months',
+  resumeSummary: config?.resumeSummary || '',
+  resumeCertificationsText: config?.resumeCertificationsText || '',
+  resumeHobbiesText: config?.resumeHobbiesText || 'Editing & Designing',
+});
 
 export default function AdminSettingsTab({ config, onRefresh, notify }) {
-  const [form, setForm] = useState({
-    email: config?.email || '',
-    phone: config?.phone || '',
-    location: config?.location || 'Indore, Madhya Pradesh, India',
-    githubUrl: config?.githubUrl || '',
-    linkedinUrl: config?.linkedinUrl || '',
-    portfolioUrl: config?.portfolioUrl || 'https://portfolio-frontend-zeta-jet.vercel.app',
-    yearsOfLearning: config?.yearsOfLearning || '',
-    internshipExperience: config?.internshipExperience || '5 Months',
-    resumeSummary: config?.resumeSummary || '',
-    resumeCertificationsText: config?.resumeCertificationsText || '',
-    resumeHobbiesText: config?.resumeHobbiesText || 'Editing & Designing',
-  });
+  const [form, setForm] = useState(() => buildFormState(config));
   const [cvFile, setCvFile] = useState(null);
+  const [clearCv, setClearCv] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const [pwdForm, setPwdForm] = useState({
@@ -26,17 +30,46 @@ export default function AdminSettingsTab({ config, onRefresh, notify }) {
   });
   const [updatingPwd, setUpdatingPwd] = useState(false);
 
+  useEffect(() => {
+    if (config) {
+      setForm(buildFormState(config));
+      setClearCv(false);
+    }
+  }, [config]);
+
+  const handleCvChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setCvFile(null);
+      return;
+    }
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      notify('error', 'Only PDF files are allowed for CV upload.');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_CV_SIZE) {
+      notify('error', 'CV PDF size must be 10 MB or less.');
+      e.target.value = '';
+      return;
+    }
+    setClearCv(false);
+    setCvFile(file);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       setSaving(true);
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+      if (clearCv) fd.append('clearCv', 'true');
       if (cvFile) fd.append('cv', cvFile);
 
       await adminApi.updateConfig(fd);
       notify('success', 'Portfolio settings saved');
       setCvFile(null);
+      setClearCv(false);
       onRefresh();
     } catch (err) {
       notify('error', err.response?.data?.message || 'Failed to save settings');
@@ -72,6 +105,15 @@ export default function AdminSettingsTab({ config, onRefresh, notify }) {
               placeholder="+91 ..."
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Location</label>
+            <input
+              placeholder="Indore, Madhya Pradesh, India"
+              value={form.location}
+              onChange={(e) => setForm({ ...form, location: e.target.value })}
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
             />
           </div>
@@ -164,18 +206,49 @@ export default function AdminSettingsTab({ config, onRefresh, notify }) {
           </div>
         </div>
 
-        <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Upload Custom CV (PDF)</label>
-          <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold cursor-pointer">
-            <Upload className="w-4 h-4" />
-            <span>{cvFile ? cvFile.name : 'Choose PDF (optional — auto-generated CV used otherwise)'}</span>
-            <input
-              type="file"
-              accept="application/pdf"
-              className="hidden"
-              onChange={(e) => setCvFile(e.target.files?.[0] || null)}
-            />
-          </label>
+        <div className="space-y-2.5">
+          <label className="block text-xs font-semibold text-slate-600">Upload Custom CV (PDF)</label>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold cursor-pointer">
+              <Upload className="w-4 h-4" />
+              <span>{cvFile ? cvFile.name : 'Choose PDF (optional — auto-generated CV used otherwise)'}</span>
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                className="hidden"
+                onChange={handleCvChange}
+              />
+            </label>
+            <a
+              href={portfolioApi.getCvDownloadUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>Preview Current CV</span>
+            </a>
+            {(config?.hasCustomCv || config?.cvUrl) && !clearCv && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCvFile(null);
+                  setClearCv(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Remove Custom CV</span>
+              </button>
+            )}
+          </div>
+          <p className="text-[11px] text-slate-500">
+            {clearCv
+              ? 'Custom CV will be removed on Save Settings (auto-generated CV will be used).'
+              : config?.hasCustomCv || config?.cvUrl
+                ? 'Active CV: Custom uploaded PDF'
+                : 'Active CV: Auto-generated dynamic resume PDF'}
+          </p>
         </div>
 
         <div className="pt-2 flex justify-end">

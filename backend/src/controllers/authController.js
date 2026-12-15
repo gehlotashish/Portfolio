@@ -2,7 +2,13 @@ import jwt from 'jsonwebtoken';
 import Admin from '../models/Admin.js';
 
 const signToken = (adminId) => {
-  return jwt.sign({ id: adminId }, process.env.JWT_SECRET, {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    const err = new Error('Server JWT configuration error');
+    err.statusCode = 500;
+    throw err;
+  }
+  return jwt.sign({ id: adminId }, secret, {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });
 };

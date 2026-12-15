@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 const uploadsDir = path.resolve(__dirname, '../../uploads');
 const isVercel = process.env.VERCEL === '1' || process.env.VERCEL === 'true';
 
-if (!fs.existsSync(uploadsDir)) {
+if (!isVercel && !fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
@@ -26,13 +26,20 @@ const storage = multer.diskStorage({
   },
 });
 
+const createBadRequestError = (message) => {
+  const err = new Error(message);
+  err.statusCode = 400;
+  return err;
+};
+
 const imageFileFilter = (req, file, cb) => {
-  const allowed = ['.jpg', '.jpeg', '.png', '.webp'];
+  const allowedExt = ['.jpg', '.jpeg', '.png', '.webp'];
+  const allowedMime = ['image/jpeg', 'image/png', 'image/webp'];
   const ext = path.extname(file.originalname).toLowerCase();
-  if (allowed.includes(ext) && file.mimetype.startsWith('image/')) {
+  if (allowedExt.includes(ext) && allowedMime.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Only JPG, JPEG, PNG, and WEBP image files are allowed'));
+    cb(createBadRequestError('Only JPG, JPEG, PNG, and WEBP image files are allowed'));
   }
 };
 
@@ -41,7 +48,7 @@ const pdfFileFilter = (req, file, cb) => {
   if (ext === '.pdf' && file.mimetype === 'application/pdf') {
     cb(null, true);
   } else {
-    cb(new Error('Only PDF files are allowed for CV upload'));
+    cb(createBadRequestError('Only PDF files are allowed for CV upload'));
   }
 };
 
@@ -54,7 +61,7 @@ export const uploadProjectImage = multer({
 });
 
 export const uploadCvPdf = multer({
-  storage,
+  storage: isVercel ? multer.memoryStorage() : storage,
   fileFilter: pdfFileFilter,
   limits: { fileSize: 10 * 1024 * 1024 },
 });

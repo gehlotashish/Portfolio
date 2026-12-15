@@ -1,7 +1,12 @@
 import Education from '../models/Education.js';
 import { createCrudHandlers } from '../utils/crudFactory.js';
 
-const handlers = createCrudHandlers(Education, 'Education', { order: 1, createdAt: -1 });
+const handlers = createCrudHandlers(
+  Education,
+  'Education',
+  { order: 1, createdAt: -1 },
+  ['degree', 'institution', 'university', 'passingYear', 'duration', 'score', 'description', 'order']
+);
 
 export const getEducations = async (req, res, next) => {
   try {

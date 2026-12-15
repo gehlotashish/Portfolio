@@ -8,10 +8,13 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const handleUnauthorized = () => setAdmin(null);
+    window.addEventListener('ag:unauthorized', handleUnauthorized);
+
     const token = sessionStorage.getItem('ag_admin_token');
     if (!token) {
       setLoading(false);
-      return;
+      return () => window.removeEventListener('ag:unauthorized', handleUnauthorized);
     }
 
     adminApi
@@ -22,6 +25,8 @@ export function AuthProvider({ children }) {
         setAdmin(null);
       })
       .finally(() => setLoading(false));
+
+    return () => window.removeEventListener('ag:unauthorized', handleUnauthorized);
   }, []);
 
   const login = async (email, password) => {

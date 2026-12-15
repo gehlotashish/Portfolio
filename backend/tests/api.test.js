@@ -186,18 +186,59 @@ const run = async () => {
       headers: jsonHeaders,
     });
 
-    // SiteConfig update & restore
+    // SiteConfig update, CV upload/clear, & restore
     const updCfg = await fetch(`${BASE}/config`, {
       method: 'PUT',
       headers: jsonHeaders,
       body: JSON.stringify({ yearsOfLearning: '3+' }),
     }).then((r) => r.json());
     assert.strictEqual(updCfg.data.yearsOfLearning, '3+');
+
+    const badUrlRes = await fetch(`${BASE}/config`, {
+      method: 'PUT',
+      headers: jsonHeaders,
+      body: JSON.stringify({ githubUrl: 'javascript:alert(1)' }),
+    });
+    assert.strictEqual(badUrlRes.status, 400);
+
+    const badImgFd = new FormData();
+    badImgFd.append('title', 'Bad File');
+    badImgFd.append('category', 'Test');
+    badImgFd.append('description', 'Should fail');
+    badImgFd.append('technologies', 'Node.js');
+    badImgFd.append('image', new Blob(['not an image'], { type: 'text/plain' }), 'bad.txt');
+    const badImgRes = await fetch(`${BASE}/projects`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: badImgFd,
+    });
+    assert.strictEqual(badImgRes.status, 400);
+
+    const cvFd = new FormData();
+    cvFd.append('location', origConfig.data.location || 'Indore, Madhya Pradesh, India');
+    cvFd.append('cv', new Blob(['%PDF-1.4\n%SmokeTestCV\n%%EOF'], { type: 'application/pdf' }), 'smoke-cv.pdf');
+    const cvUploadRes = await fetch(`${BASE}/config`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` },
+      body: cvFd,
+    }).then((r) => r.json());
+    assert.strictEqual(cvUploadRes.success, true);
+    assert.strictEqual(cvUploadRes.data.hasCustomCv, true);
+
+    const customCvDl = await fetch(`${BASE}/config/cv`);
+    assert.strictEqual(customCvDl.status, 200);
+    const customCvText = await customCvDl.text();
+    assert.ok(customCvText.includes('%SmokeTestCV'));
+
     await fetch(`${BASE}/config`, {
       method: 'PUT',
       headers: jsonHeaders,
-      body: JSON.stringify({ yearsOfLearning: origConfig.data.yearsOfLearning || '' }),
+      body: JSON.stringify({
+        yearsOfLearning: origConfig.data.yearsOfLearning || '',
+        ...(!origConfig.data.cvUrl ? { clearCv: true } : {}),
+      }),
     });
+    console.log('✓ URL validation, upload file-type rejection, and CV upload/clear verified');
 
     // Contact submission + cleanup
     const contactRes = await fetch(`${BASE}/contact`, {

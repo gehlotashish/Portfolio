@@ -1,5 +1,19 @@
 import Project from '../models/Project.js';
 import { removeLocalUploadIfManaged } from '../utils/fileCleanup.js';
+import { parseNonNegativeOrder, pickAllowedFields, sanitizeUrlField } from '../utils/validation.js';
+
+const PROJECT_ALLOWED_FIELDS = [
+  'title',
+  'category',
+  'description',
+  'technologies',
+  'features',
+  'imageUrl',
+  'liveUrl',
+  'githubUrl',
+  'featured',
+  'order',
+];
 
 const parseListField = (value) => {
   if (Array.isArray(value)) return value.map((v) => String(v).trim()).filter(Boolean);
@@ -53,16 +67,25 @@ export const createProject = async (req, res, next) => {
       description: req.body.description,
       technologies: parseListField(req.body.technologies),
       features: parseListField(req.body.features),
-      imageUrl: req.file ? getUploadedImageUrl(req.file) : req.body.imageUrl || '',
-      liveUrl: req.body.liveUrl || '',
-      githubUrl: req.body.githubUrl || '',
+      imageUrl: req.file
+        ? getUploadedImageUrl(req.file)
+        : sanitizeUrlField(req.body.imageUrl, {
+            fieldName: 'Image URL',
+            allowRelativeMedia: true,
+            allowDataImage: true,
+          }),
+      liveUrl: sanitizeUrlField(req.body.liveUrl, { fieldName: 'Live Demo URL' }),
+      githubUrl: sanitizeUrlField(req.body.githubUrl, { fieldName: 'GitHub URL' }),
       featured: req.body.featured === true || req.body.featured === 'true',
-      order: Number(req.body.order) || 0,
+      order: parseNonNegativeOrder(req.body.order),
     };
 
     const project = await Project.create(payload);
     res.status(201).json({ success: true, data: project });
   } catch (error) {
+    if (req.file?.filename) {
+      removeLocalUploadIfManaged(`/uploads/${req.file.filename}`);
+    }
     next(error);
   }
 };
@@ -71,10 +94,13 @@ export const updateProject = async (req, res, next) => {
   try {
     const existing = await Project.findById(req.params.id);
     if (!existing) {
+      if (req.file?.filename) {
+        removeLocalUploadIfManaged(`/uploads/${req.file.filename}`);
+      }
       return res.status(404).json({ success: false, message: 'Project not found' });
     }
 
-    const updates = { ...req.body };
+    const updates = pickAllowedFields(req.body, PROJECT_ALLOWED_FIELDS);
     if (req.body.technologies !== undefined) {
       updates.technologies = parseListField(req.body.technologies);
     }
@@ -85,10 +111,22 @@ export const updateProject = async (req, res, next) => {
       updates.featured = req.body.featured === true || req.body.featured === 'true';
     }
     if (req.body.order !== undefined) {
-      updates.order = Number(req.body.order) || 0;
+      updates.order = parseNonNegativeOrder(req.body.order);
+    }
+    if (req.body.liveUrl !== undefined) {
+      updates.liveUrl = sanitizeUrlField(req.body.liveUrl, { fieldName: 'Live Demo URL' });
+    }
+    if (req.body.githubUrl !== undefined) {
+      updates.githubUrl = sanitizeUrlField(req.body.githubUrl, { fieldName: 'GitHub URL' });
     }
     if (req.file) {
       updates.imageUrl = getUploadedImageUrl(req.file);
+    } else if (req.body.imageUrl !== undefined) {
+      updates.imageUrl = sanitizeUrlField(req.body.imageUrl, {
+        fieldName: 'Image URL',
+        allowRelativeMedia: true,
+        allowDataImage: true,
+      });
     }
 
     const project = await Project.findByIdAndUpdate(req.params.id, updates, {
@@ -96,12 +134,19 @@ export const updateProject = async (req, res, next) => {
       runValidators: true,
     });
 
-    if (req.file && existing.imageUrl && existing.imageUrl !== updates.imageUrl) {
+    if (
+      existing.imageUrl &&
+      updates.imageUrl !== undefined &&
+      existing.imageUrl !== updates.imageUrl
+    ) {
       removeLocalUploadIfManaged(existing.imageUrl);
     }
 
     res.json({ success: true, data: project });
   } catch (error) {
+    if (req.file?.filename) {
+      removeLocalUploadIfManaged(`/uploads/${req.file.filename}`);
+    }
     next(error);
   }
 };

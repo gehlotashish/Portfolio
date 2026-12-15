@@ -42,7 +42,8 @@ export default function Navbar({ cvUrl }) {
     }
   };
 
-  const downloadHref = cvUrl ? resolveMediaUrl(cvUrl) : portfolioApi.getCvDownloadUrl();
+  const downloadHref =
+    cvUrl && /^https?:\/\//i.test(cvUrl) ? cvUrl : portfolioApi.getCvDownloadUrl();
 
   return (
     <>

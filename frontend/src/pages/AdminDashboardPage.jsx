@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Briefcase,
@@ -10,6 +10,7 @@ import {
   Loader2,
   LogOut,
   Mail,
+  RefreshCw,
   Settings,
   Wrench,
   XCircle,
@@ -41,7 +42,10 @@ export default function AdminDashboardPage() {
 
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
   const [state, setState] = useState({
     stats: null,
     projects: [],
@@ -54,12 +58,20 @@ export default function AdminDashboardPage() {
 
   const notify = useCallback((type, message) => {
     setToast({ type, message });
-    setTimeout(() => setToast(null), 3800);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 4000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
   const fetchAllData = useCallback(async () => {
+    setLoadError('');
     try {
-      const [stats, projects, skills, experiences, educations, messages, config] = await Promise.all([
+      const results = await Promise.allSettled([
         adminApi.getDashboardStats(),
         portfolioApi.getProjects(),
         portfolioApi.getSkills(),
@@ -68,13 +80,37 @@ export default function AdminDashboardPage() {
         adminApi.getMessages(),
         portfolioApi.getConfig(),
       ]);
-      setState({ stats, projects, skills, experiences, educations, messages, config });
+
+      const [statsRes, projectsRes, skillsRes, experiencesRes, educationsRes, messagesRes, configRes] = results;
+
+      setState((prev) => ({
+        stats: statsRes.status === 'fulfilled' ? statsRes.value : prev.stats,
+        projects: projectsRes.status === 'fulfilled' ? projectsRes.value : prev.projects,
+        skills: skillsRes.status === 'fulfilled' ? skillsRes.value : prev.skills,
+        experiences: experiencesRes.status === 'fulfilled' ? experiencesRes.value : prev.experiences,
+        educations: educationsRes.status === 'fulfilled' ? educationsRes.value : prev.educations,
+        messages: messagesRes.status === 'fulfilled' ? messagesRes.value : prev.messages,
+        config: configRes.status === 'fulfilled' ? configRes.value : prev.config,
+      }));
+
+      const firstFailure = results.find((r) => r.status === 'rejected');
+      if (firstFailure) {
+        const err = firstFailure.reason;
+        const msg = err?.response?.data?.message || err?.message || 'Failed to load some dashboard data';
+        setLoadError(msg);
+        if (err?.response?.status === 401) {
+          logout();
+          navigate('/admin/login', { replace: true });
+        }
+      }
     } catch (err) {
-      notify('error', err.response?.data?.message || 'Failed to load dashboard data');
+      const msg = err.response?.data?.message || err.message || 'Failed to load dashboard data';
+      setLoadError(msg);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  }, [notify]);
+  }, [logout, navigate]);
 
   useEffect(() => {
     fetchAllData();
@@ -159,24 +195,58 @@ export default function AdminDashboardPage() {
             <p className="text-xs text-slate-500">Signed in as {admin?.email}</p>
           </div>
 
-          <div className="flex items-center gap-2 lg:hidden">
-            <Link
-              to="/"
-              className="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold"
-            >
-              View Site
-            </Link>
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handleLogout}
-              className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold"
+              disabled={refreshing || loading}
+              onClick={() => {
+                setRefreshing(true);
+                fetchAllData();
+              }}
+              aria-label="Refresh dashboard data"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold disabled:opacity-60"
             >
-              Logout
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Refresh</span>
             </button>
+            <div className="flex items-center gap-2 lg:hidden">
+              <Link
+                to="/"
+                className="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold"
+              >
+                View Site
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold"
+              >
+                Logout
+              </button>
+            </div>
           </div>
         </header>
 
         <main className="flex-1 p-6 sm:p-8 max-w-6xl w-full mx-auto">
+          {loadError && (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-medium border bg-rose-50 text-rose-700 border-rose-200">
+              <div className="flex items-center gap-2.5">
+                <XCircle className="w-4 h-4 shrink-0" />
+                <span>Could not load dashboard data: {loadError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setLoading(true);
+                  fetchAllData();
+                }}
+                className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition-colors"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
           {toast && (
             <div
               className={`mb-6 flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-medium border ${
@@ -227,7 +297,12 @@ export default function AdminDashboardPage() {
                 <AdminMessagesTab messages={state.messages} onRefresh={fetchAllData} notify={notify} />
               )}
               {activeTab === 'settings' && (
-                <AdminSettingsTab config={state.config} onRefresh={fetchAllData} notify={notify} />
+                <AdminSettingsTab
+                  key={state.config ? 'loaded' : 'empty'}
+                  config={state.config}
+                  onRefresh={fetchAllData}
+                  notify={notify}
+                />
               )}
             </>
           )}

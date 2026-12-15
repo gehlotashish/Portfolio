@@ -1,30 +1,46 @@
-import { FolderGit2, Layers, Mail, MailOpen } from 'lucide-react';
+import { Briefcase, FolderGit2, GraduationCap, Layers, Mail, MailOpen } from 'lucide-react';
 
 export default function AdminOverviewTab({ stats, onNavigateTab }) {
-  const counts = stats?.counts || {};
+  const counts = stats?.counts || null;
   const recentMessages = stats?.recentMessages || [];
 
   const cards = [
     {
       label: 'Total Projects',
-      value: counts.totalProjects ?? 0,
-      sub: `${counts.featuredProjects ?? 0} featured`,
+      value: counts ? counts.totalProjects : '—',
+      sub: counts ? `${counts.featuredProjects} featured` : 'Unavailable',
       icon: FolderGit2,
       color: 'bg-indigo-50 text-indigo-600 border-indigo-100',
       tab: 'projects',
     },
     {
       label: 'Total Skills',
-      value: counts.totalSkills ?? 0,
+      value: counts ? counts.totalSkills : '—',
       sub: 'Across 4 categories',
       icon: Layers,
       color: 'bg-sky-50 text-sky-600 border-sky-100',
       tab: 'skills',
     },
     {
+      label: 'Experience',
+      value: counts ? counts.totalExperiences : '—',
+      sub: 'Work & internships',
+      icon: Briefcase,
+      color: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+      tab: 'experience',
+    },
+    {
+      label: 'Education',
+      value: counts ? counts.totalEducations : '—',
+      sub: 'Academic records',
+      icon: GraduationCap,
+      color: 'bg-amber-50 text-amber-600 border-amber-100',
+      tab: 'education',
+    },
+    {
       label: 'Total Messages',
-      value: counts.totalMessages ?? 0,
-      sub: `${counts.unreadMessages ?? 0} unread`,
+      value: counts ? counts.totalMessages : '—',
+      sub: counts ? `${counts.unreadMessages} unread` : 'Unavailable',
       icon: Mail,
       color: 'bg-violet-50 text-violet-600 border-violet-100',
       tab: 'messages',
@@ -33,7 +49,7 @@ export default function AdminOverviewTab({ stats, onNavigateTab }) {
 
   return (
     <div className="space-y-8">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {cards.map((card) => {
           const Icon = card.icon;
           return (

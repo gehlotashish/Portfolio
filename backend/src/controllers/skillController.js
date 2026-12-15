@@ -1,7 +1,12 @@
 import Skill from '../models/Skill.js';
 import { createCrudHandlers } from '../utils/crudFactory.js';
 
-const handlers = createCrudHandlers(Skill, 'Skill', { order: 1, createdAt: 1 });
+const handlers = createCrudHandlers(
+  Skill,
+  'Skill',
+  { order: 1, createdAt: 1 },
+  ['name', 'category', 'iconKey', 'accentColor', 'order']
+);
 
 export const getSkills = handlers.getAll;
 export const createSkill = handlers.create;

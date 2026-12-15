@@ -57,6 +57,11 @@ const siteConfigSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    cvData: {
+      type: String,
+      default: '',
+      select: false,
+    },
     portfolioUrl: {
       type: String,
       trim: true,
