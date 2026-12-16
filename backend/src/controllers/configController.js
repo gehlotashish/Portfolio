@@ -216,11 +216,11 @@ export const downloadCv = async (req, res, next) => {
       Project.find().sort({ featured: -1, order: 1 }).lean(),
       Skill.find().sort({ order: 1 }).lean(),
       Experience.find().sort({ order: 1 }).lean(),
-      Education.find().sort({ order: 1, createdAt: -1 }).lean(),
+      Education.find().sort({ order: 1, createdAt: 1 }).lean(),
     ]);
 
-    const educations = rawEducations.map((item, idx) =>
-      idx === 0
+    const educations = rawEducations.map((item) =>
+      /b\.?\s*tech|bachelor/i.test(item.degree || '')
         ? {
             ...item,
             institution: item.institution || process.env.COLLEGE_NAME || '',

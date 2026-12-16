@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Navbar from '../components/Navbar';
 import HeroSection from '../sections/HeroSection';
 import AboutSection from '../sections/AboutSection';
@@ -9,32 +9,72 @@ import EducationSection from '../sections/EducationSection';
 import ContactSection from '../sections/ContactSection';
 import FooterSection from '../sections/FooterSection';
 import { portfolioApi } from '../services/api';
-import fallbackPortfolioData from '../data/fallbackPortfolioData';
+import { getInitialPortfolioData, saveLivePortfolioCache } from '../utils/portfolioCache';
 
 export default function HomePage() {
-  const [data, setData] = useState(fallbackPortfolioData);
+  const [data, setData] = useState(getInitialPortfolioData);
+  const retryTimerRef = useRef(null);
+  const lastFetchAtRef = useRef(0);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    Promise.all([
+  const loadLivePortfolio = useCallback(async (attempt = 0) => {
+    lastFetchAtRef.current = Date.now();
+    const results = await Promise.allSettled([
       portfolioApi.getConfig(),
       portfolioApi.getProjects(),
       portfolioApi.getSkills(),
       portfolioApi.getExperiences(),
       portfolioApi.getEducations(),
-    ])
-      .then(([config, projects, skills, experiences, educations]) => {
-        if (!cancelled) setData({ ...fallbackPortfolioData, config, projects, skills, experiences, educations });
-      })
-      .catch(() => {
-        // Static fallback data stays visible when the API is asleep or unavailable.
-      });
+    ]);
+
+    const [configRes, projectsRes, skillsRes, experiencesRes, educationsRes] = results;
+
+    setData((prev) => {
+      const next = {
+        ...prev,
+        ...(configRes.status === 'fulfilled' && configRes.value ? { config: configRes.value } : {}),
+        ...(projectsRes.status === 'fulfilled' && Array.isArray(projectsRes.value)
+          ? { projects: projectsRes.value }
+          : {}),
+        ...(skillsRes.status === 'fulfilled' && Array.isArray(skillsRes.value)
+          ? { skills: skillsRes.value }
+          : {}),
+        ...(experiencesRes.status === 'fulfilled' && Array.isArray(experiencesRes.value)
+          ? { experiences: experiencesRes.value }
+          : {}),
+        ...(educationsRes.status === 'fulfilled' && Array.isArray(educationsRes.value)
+          ? { educations: educationsRes.value }
+          : {}),
+      };
+      if (results.some((r) => r.status === 'fulfilled')) {
+        saveLivePortfolioCache(next);
+      }
+      return next;
+    });
+
+    const hasFailure = results.some((r) => r.status === 'rejected');
+    if (hasFailure && attempt < 2) {
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = setTimeout(() => {
+        loadLivePortfolio(attempt + 1);
+      }, (attempt + 1) * 1500);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadLivePortfolio(0);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetchAtRef.current > 4000) {
+        loadLivePortfolio(0);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
-      cancelled = true;
+      document.removeEventListener('visibilitychange', handleVisibility);
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
     };
-  }, []);
+  }, [loadLivePortfolio]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F5FF]">

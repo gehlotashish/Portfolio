@@ -108,6 +108,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api', async (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   try {
     await ensureInitialized();
     next();

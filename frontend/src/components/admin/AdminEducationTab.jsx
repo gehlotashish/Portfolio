@@ -34,7 +34,7 @@ export default function AdminEducationTab({ educations, onRefresh, notify }) {
 
   const openCreate = () => {
     setEditingId(null);
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM, order: educations.length + 1 });
     setShowForm(true);
   };
 

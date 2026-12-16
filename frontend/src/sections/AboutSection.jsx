@@ -18,14 +18,20 @@ function AnimatedStatValue({ value }) {
   const numericTarget = match ? Number(match[1]) : null;
   const suffix = match ? match[2] : '';
 
-  const [displayNum, setDisplayNum] = useState(numericTarget !== null ? 0 : value);
+  const [displayNum, setDisplayNum] = useState(numericTarget !== null ? numericTarget : value);
+  const currentNumRef = useRef(numericTarget ?? 0);
 
   useEffect(() => {
     if (!inView || numericTarget === null) return;
-    const controls = animate(0, numericTarget, {
-      duration: 1.1,
+    const startFrom = currentNumRef.current === numericTarget ? 0 : currentNumRef.current;
+    const controls = animate(startFrom, numericTarget, {
+      duration: 0.9,
       ease: 'easeOut',
-      onUpdate: (latest) => setDisplayNum(Math.round(latest)),
+      onUpdate: (latest) => {
+        const rounded = Math.round(latest);
+        currentNumRef.current = rounded;
+        setDisplayNum(rounded);
+      },
     });
     return () => controls.stop();
   }, [inView, numericTarget]);

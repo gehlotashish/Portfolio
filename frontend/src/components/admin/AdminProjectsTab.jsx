@@ -82,7 +82,7 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
 
   const openCreate = () => {
     setEditingId(null);
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM, order: projects.length + 1 });
     setImageFile(null);
     setShowForm(true);
   };

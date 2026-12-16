@@ -57,7 +57,7 @@ export default function AdminSkillsTab({ skills, onRefresh, notify }) {
 
   const openCreate = () => {
     setEditingId(null);
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM, order: skills.length + 1 });
     setShowForm(true);
   };
 

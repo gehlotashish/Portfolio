@@ -34,7 +34,7 @@ export default function AdminExperienceTab({ experiences, onRefresh, notify }) {
 
   const openCreate = () => {
     setEditingId(null);
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM, order: experiences.length + 1 });
     setShowForm(true);
   };
 

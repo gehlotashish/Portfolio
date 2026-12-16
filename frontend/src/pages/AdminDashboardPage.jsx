@@ -19,6 +19,7 @@ import {
 import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import { adminApi, portfolioApi } from '../services/api';
+import { saveLivePortfolioCache } from '../utils/portfolioCache';
 import AdminOverviewTab from '../components/admin/AdminOverviewTab';
 import AdminProjectsTab from '../components/admin/AdminProjectsTab';
 import AdminSkillsTab from '../components/admin/AdminSkillsTab';
@@ -86,15 +87,21 @@ export default function AdminDashboardPage() {
 
       const [statsRes, projectsRes, skillsRes, experiencesRes, educationsRes, messagesRes, configRes] = results;
 
-      setState((prev) => ({
-        stats: statsRes.status === 'fulfilled' ? statsRes.value : prev.stats,
-        projects: projectsRes.status === 'fulfilled' ? projectsRes.value : prev.projects,
-        skills: skillsRes.status === 'fulfilled' ? skillsRes.value : prev.skills,
-        experiences: experiencesRes.status === 'fulfilled' ? experiencesRes.value : prev.experiences,
-        educations: educationsRes.status === 'fulfilled' ? educationsRes.value : prev.educations,
-        messages: messagesRes.status === 'fulfilled' ? messagesRes.value : prev.messages,
-        config: configRes.status === 'fulfilled' ? configRes.value : prev.config,
-      }));
+      setState((prev) => {
+        const next = {
+          stats: statsRes.status === 'fulfilled' ? statsRes.value : prev.stats,
+          projects: projectsRes.status === 'fulfilled' ? projectsRes.value : prev.projects,
+          skills: skillsRes.status === 'fulfilled' ? skillsRes.value : prev.skills,
+          experiences: experiencesRes.status === 'fulfilled' ? experiencesRes.value : prev.experiences,
+          educations: educationsRes.status === 'fulfilled' ? educationsRes.value : prev.educations,
+          messages: messagesRes.status === 'fulfilled' ? messagesRes.value : prev.messages,
+          config: configRes.status === 'fulfilled' ? configRes.value : prev.config,
+        };
+        if (configRes.status === 'fulfilled' || projectsRes.status === 'fulfilled') {
+          saveLivePortfolioCache(next);
+        }
+        return next;
+      });
 
       const firstFailure = results.find((r) => r.status === 'rejected');
       if (firstFailure) {

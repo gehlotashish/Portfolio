@@ -5,15 +5,15 @@ import { createReorderHandler } from '../utils/reorderHelper.js';
 const handlers = createCrudHandlers(
   Education,
   'Education',
-  { order: 1, createdAt: -1 },
+  { order: 1, createdAt: 1 },
   ['degree', 'institution', 'university', 'passingYear', 'duration', 'score', 'description', 'order']
 );
 
 export const getEducations = async (req, res, next) => {
   try {
-    const items = await Education.find().sort({ order: 1, createdAt: -1 }).lean();
-    const enriched = items.map((item, idx) => {
-      if (idx === 0) {
+    const items = await Education.find().sort({ order: 1, createdAt: 1 }).lean();
+    const enriched = items.map((item) => {
+      if (/b\.?\s*tech|bachelor/i.test(item.degree || '')) {
         return {
           ...item,
           institution: item.institution || process.env.COLLEGE_NAME || '',
