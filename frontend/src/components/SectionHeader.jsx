@@ -17,15 +17,21 @@ export default function SectionHeader({ badge, title, subtitle, align = 'center'
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.35 }}
-          className="inline-flex items-center px-3.5 py-1 rounded-full text-[11px] font-bold tracking-[0.14em] uppercase bg-indigo-100/90 text-indigo-700 border border-indigo-200/70 mb-3"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-bold tracking-[0.15em] uppercase bg-white/90 text-indigo-700 border border-indigo-200/80 shadow-sm mb-3.5"
         >
-          {badge}
+          <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500" />
+          <span>{badge}</span>
         </motion.span>
       )}
-      <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#131936] tracking-tight">
+      <h2 className="font-display text-3xl sm:text-[2.45rem] font-bold text-[#131936] tracking-tight leading-tight">
         {title}
       </h2>
-      {subtitle && <p className="mt-3 text-slate-600 text-base leading-relaxed">{subtitle}</p>}
+      <div
+        className={`mt-3.5 h-1 w-16 rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400 ${
+          isCenter ? 'mx-auto' : ''
+        }`}
+      />
+      {subtitle && <p className="mt-4 text-slate-600 text-base leading-relaxed">{subtitle}</p>}
     </motion.div>
   );
 }

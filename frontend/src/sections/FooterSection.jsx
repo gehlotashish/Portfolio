@@ -26,6 +26,7 @@ export default function FooterSection({ config }) {
 
   return (
     <footer className="relative footer-bg-mesh text-slate-300 pt-16 pb-8 overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 hero-grid-pattern opacity-45" aria-hidden="true" />
       {/* Subtle top curve transitioning from light lavender */}
       <div className="absolute top-0 left-0 right-0 leading-none pointer-events-none">
         <svg

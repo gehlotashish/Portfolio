@@ -17,8 +17,12 @@ export default function EducationSection({ educations = [] }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-white rounded-[28px] border border-indigo-100/80 shadow-card p-6 sm:p-10"
+          className="relative overflow-hidden section-card-surface rounded-[30px] p-6 sm:p-10"
         >
+          <div
+            className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400"
+            aria-hidden="true"
+          />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Education Cards / Timeline */}
             <div className="lg:col-span-7 space-y-5">
@@ -84,7 +88,7 @@ export default function EducationSection({ educations = [] }) {
                 animate={{ y: [-5, 5, -5] }}
                 transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
                 whileHover={{ scale: 1.04 }}
-                className="w-full max-w-[320px] rounded-[24px] overflow-hidden bg-white border border-indigo-100/60 p-3 shadow-sm"
+                className="w-full max-w-[320px] rounded-[26px] overflow-hidden bg-gradient-to-br from-indigo-50/80 to-purple-50/80 border border-indigo-100 p-3 shadow-lg shadow-indigo-500/10"
               >
                 <img
                   src="/images/education-cap.jpg"

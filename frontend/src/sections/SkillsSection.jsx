@@ -163,12 +163,12 @@ export default function SkillsSection({ skills = [] }) {
                   key={`${skill._id || skill.name}-${activeCategory}-${idx}`}
                   whileHover={{ y: -8, scale: 1.04 }}
                   transition={{ type: 'spring', stiffness: 340, damping: 22 }}
-                  className="shrink-0 w-[156px] sm:w-[168px] bg-white rounded-2xl border border-indigo-100/80 shadow-card p-5 flex flex-col items-center text-center gap-3 hover:shadow-card-hover hover:border-indigo-300/90 transition-colors"
+                  className="relative overflow-hidden shrink-0 w-[158px] sm:w-[172px] bg-white rounded-2xl border border-indigo-100/80 shadow-card p-5 flex flex-col items-center text-center gap-3 hover:shadow-card-hover hover:border-indigo-300/90 transition-all"
                 >
                   <motion.div
                     whileHover={{ rotate: [0, -6, 6, 0] }}
                     transition={{ duration: 0.45 }}
-                    className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center"
+                    className="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-50 to-indigo-50/60 border border-indigo-100/70 flex items-center justify-center shadow-sm"
                   >
                     <TechIcon iconKey={skill.iconKey} name={skill.name} category={skill.category} />
                   </motion.div>

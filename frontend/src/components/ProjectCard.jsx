@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ExternalLink, Eye, Github, Layers } from 'lucide-react';
+import { ExternalLink, Eye, Github, Layers, Sparkles } from 'lucide-react';
 import { resolveMediaUrl } from '../utils/media';
 
 export default function ProjectCard({ project, index, onViewDetails }) {
@@ -13,7 +13,7 @@ export default function ProjectCard({ project, index, onViewDetails }) {
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.5, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -8 }}
-      className="group bg-white rounded-[24px] border border-indigo-100/80 shadow-card hover:shadow-card-hover hover:border-indigo-200 transition-all duration-300 overflow-hidden flex flex-col"
+      className="group section-card-surface rounded-[26px] border border-indigo-100/80 hover:shadow-card-hover hover:border-indigo-300/70 transition-all duration-300 overflow-hidden flex flex-col"
     >
       {/* Inset Rounded Project Screenshot */}
       <div className="p-3 pb-0">
@@ -38,12 +38,18 @@ export default function ProjectCard({ project, index, onViewDetails }) {
           )}
 
           {/* Subtle gradient sheen on hover */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1026]/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1026]/50 via-transparent to-transparent opacity-40 group-hover:opacity-80 transition-opacity duration-300" />
 
-          <div className="absolute top-2.5 left-2.5">
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0B1026]/85 backdrop-blur-md text-indigo-100 border border-white/15">
+          <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0B1026]/85 backdrop-blur-md text-indigo-100 border border-white/15 truncate">
               {project.category}
             </span>
+            {project.featured && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-400/95 text-slate-950 shadow-sm shrink-0">
+                <Sparkles className="w-3 h-3" />
+                <span>Featured</span>
+              </span>
+            )}
           </div>
         </button>
       </div>

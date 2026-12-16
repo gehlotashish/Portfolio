@@ -104,6 +104,20 @@ test.describe.serial('Portfolio Admin Panel Deep E2E Verification', () => {
     );
     expect(hasOverflow).toBe(false);
 
+    // Public portfolio Hero + mobile responsiveness check
+    await page.goto('/');
+    await expect(page.getByText('Open to Opportunities')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Explore My Work' })).toBeVisible();
+    const heroImgOk = await page.evaluate(() => {
+      const img = document.querySelector('img[src="/images/hero-dev.jpg"]');
+      return Boolean(img && img.complete && img.naturalWidth > 0);
+    });
+    expect(heroImgOk).toBe(true);
+    const publicOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2
+    );
+    expect(publicOverflow).toBe(false);
+
     tracker.assertClean();
   });
 

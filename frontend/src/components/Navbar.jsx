@@ -57,10 +57,10 @@ export default function Navbar({ cvUrl }) {
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.45, ease: 'easeOut' }}
-        className={`sticky top-0 z-50 transition-colors duration-300 ${
+        className={`sticky top-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'bg-[#090E25]/95 backdrop-blur-xl border-b border-white/15 shadow-lg shadow-navy-950/35'
-            : 'bg-[#090E25]/95 backdrop-blur-md border-b border-white/10'
+            ? 'bg-[#070B1E]/90 backdrop-blur-2xl border-b border-indigo-300/15 shadow-xl shadow-[#040714]/50'
+            : 'bg-[#080D22]/85 backdrop-blur-lg border-b border-white/10'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

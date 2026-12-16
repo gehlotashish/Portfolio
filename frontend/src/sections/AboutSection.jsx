@@ -94,8 +94,12 @@ export default function AboutSection({ config, projectCount, skillCount }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-white rounded-[28px] shadow-card border border-indigo-100/70 p-6 sm:p-9 lg:p-10"
+          className="relative overflow-hidden section-card-surface rounded-[30px] p-6 sm:p-9 lg:p-11"
         >
+          <div
+            className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400"
+            aria-hidden="true"
+          />
           {/* 3-Column Reference Layout: Illustration | Bio & Personal Info | 2x2 Pastel Stats */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left Illustration */}
@@ -109,13 +113,13 @@ export default function AboutSection({ config, projectCount, skillCount }) {
               <motion.div
                 whileHover={{ scale: 1.03, rotate: 1 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                className="relative w-full max-w-[270px] aspect-square rounded-[24px] overflow-hidden bg-gradient-to-br from-indigo-50 to-purple-100 border border-indigo-100/80 shadow-md"
+                className="relative w-full max-w-[270px] aspect-square rounded-[26px] overflow-hidden bg-gradient-to-br from-indigo-50 to-purple-100 border border-indigo-200/70 shadow-lg shadow-indigo-500/10 p-1.5"
               >
                 <img
                   src="/images/about-dev.jpg"
                   alt="Ashish Gehlot 3D Developer Illustration"
                   loading="lazy"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover rounded-[20px]"
                 />
               </motion.div>
             </motion.div>
@@ -123,10 +127,11 @@ export default function AboutSection({ config, projectCount, skillCount }) {
             {/* Middle Bio + Personal Info */}
             <div className="lg:col-span-5 space-y-5">
               <div>
-                <span className="inline-flex items-center px-3.5 py-1 rounded-full text-[11px] font-bold tracking-[0.14em] uppercase bg-indigo-100 text-indigo-700 mb-3">
-                  ABOUT ME
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-bold tracking-[0.14em] uppercase bg-indigo-50 text-indigo-700 border border-indigo-200/70 mb-3">
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+                  <span>ABOUT ME</span>
                 </span>
-                <h2 className="font-display text-3xl sm:text-[2.15rem] font-bold text-[#131936] tracking-tight">
+                <h2 className="font-display text-3xl sm:text-[2.2rem] font-bold text-[#131936] tracking-tight">
                   Get to know me!
                 </h2>
                 <p className="mt-3 text-slate-600 text-sm sm:text-[15px] leading-relaxed">
@@ -136,7 +141,7 @@ export default function AboutSection({ config, projectCount, skillCount }) {
                 </p>
               </div>
 
-              <div className="space-y-2.5 pt-1">
+              <div className="space-y-2 pt-1">
                 {personalInfo.map(({ icon: Icon, label, value, href }, idx) => (
                   <motion.div
                     key={label}
@@ -144,15 +149,15 @@ export default function AboutSection({ config, projectCount, skillCount }) {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{ duration: 0.35, delay: idx * 0.06 }}
-                    className="flex items-center gap-3 text-sm"
+                    className="flex items-center gap-3 text-sm px-3.5 py-2 rounded-xl bg-slate-50/80 hover:bg-indigo-50/50 border border-slate-100 hover:border-indigo-200/70 transition-colors"
                   >
-                    <span className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                    <span className="w-7 h-7 rounded-lg bg-white text-indigo-600 border border-indigo-100 shadow-sm flex items-center justify-center shrink-0">
                       <Icon className="w-3.5 h-3.5" />
                     </span>
                     <div className="min-w-0">
                       <span className="font-semibold text-slate-800">{label}: </span>
                       {href ? (
-                        <a href={href} className="text-indigo-600 hover:underline break-all">
+                        <a href={href} className="text-indigo-600 hover:underline break-all font-medium">
                           {value}
                         </a>
                       ) : (

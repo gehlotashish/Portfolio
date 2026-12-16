@@ -34,7 +34,7 @@ export default function ProjectModal({ project, onClose }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-            className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-[28px] shadow-2xl border border-indigo-100"
+            className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-[30px] shadow-2xl border border-indigo-200/70"
             onClick={(e) => e.stopPropagation()}
           >
             <motion.button

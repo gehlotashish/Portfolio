@@ -47,7 +47,7 @@ export default function ExperienceSection({ experiences = [] }) {
                 <motion.div
                   whileHover={{ y: -4 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-                  className="bg-white rounded-[24px] border border-indigo-100/80 shadow-card p-6 sm:p-8 hover:shadow-card-hover transition-shadow duration-300"
+                  className="section-card-surface rounded-[26px] border border-indigo-100/80 p-6 sm:p-8 hover:shadow-card-hover hover:border-indigo-200 transition-all duration-300"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>

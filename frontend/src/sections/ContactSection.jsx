@@ -90,14 +90,19 @@ export default function ContactSection({ config }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-white rounded-[30px] shadow-card border border-indigo-100/80 overflow-hidden p-6 sm:p-10 lg:p-12"
+          className="relative section-card-surface rounded-[32px] overflow-hidden p-6 sm:p-10 lg:p-12"
         >
+          <div
+            className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400"
+            aria-hidden="true"
+          />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left Side: Info */}
             <div className="lg:col-span-4 space-y-5">
               <div>
-                <span className="inline-flex items-center px-3.5 py-1 rounded-full text-[11px] font-bold tracking-[0.14em] uppercase bg-indigo-100 text-indigo-700 mb-3">
-                  GET IN TOUCH
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-bold tracking-[0.14em] uppercase bg-indigo-50 text-indigo-700 border border-indigo-200/70 mb-3">
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+                  <span>GET IN TOUCH</span>
                 </span>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#131936] tracking-tight">
                   Let&apos;s Connect
@@ -108,14 +113,14 @@ export default function ContactSection({ config }) {
                 </p>
               </div>
 
-              <div className="space-y-3 pt-1">
+              <div className="space-y-2.5 pt-1">
                 {config?.email && (
                   <motion.a
                     whileHover={{ x: 4 }}
                     href={`mailto:${config.email}`}
-                    className="flex items-center gap-3 text-sm text-slate-700 hover:text-indigo-600 transition-colors"
+                    className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50/80 hover:bg-indigo-50/60 border border-slate-100 hover:border-indigo-200/70 text-sm text-slate-700 hover:text-indigo-600 transition-colors"
                   >
-                    <span className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                    <span className="w-9 h-9 rounded-xl bg-white text-indigo-600 border border-indigo-100 shadow-sm flex items-center justify-center shrink-0">
                       <Mail className="w-4 h-4" />
                     </span>
                     <span className="break-all font-medium">{config.email}</span>
@@ -126,17 +131,17 @@ export default function ContactSection({ config }) {
                   <motion.a
                     whileHover={{ x: 4 }}
                     href={`tel:${config.phone}`}
-                    className="flex items-center gap-3 text-sm text-slate-700 hover:text-indigo-600 transition-colors"
+                    className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50/80 hover:bg-indigo-50/60 border border-slate-100 hover:border-indigo-200/70 text-sm text-slate-700 hover:text-indigo-600 transition-colors"
                   >
-                    <span className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                    <span className="w-9 h-9 rounded-xl bg-white text-indigo-600 border border-indigo-100 shadow-sm flex items-center justify-center shrink-0">
                       <Phone className="w-4 h-4" />
                     </span>
                     <span className="font-medium">{config.phone}</span>
                   </motion.a>
                 )}
 
-                <div className="flex items-center gap-3 text-sm text-slate-700">
-                  <span className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50/80 border border-slate-100 text-sm text-slate-700">
+                  <span className="w-9 h-9 rounded-xl bg-white text-indigo-600 border border-indigo-100 shadow-sm flex items-center justify-center shrink-0">
                     <MapPin className="w-4 h-4" />
                   </span>
                   <span className="font-medium">
@@ -206,7 +211,7 @@ export default function ContactSection({ config }) {
             </div>
 
             {/* Right Side: Functional Contact Form */}
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 bg-slate-50/70 border border-slate-200/70 rounded-2xl p-5 sm:p-6">
               <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                 <div className="hidden" aria-hidden="true">
                   <label htmlFor="website">Website</label>
@@ -236,7 +241,7 @@ export default function ContactSection({ config }) {
                       placeholder="Your Name"
                       value={formData.fullName}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all"
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-500 transition-all"
                     />
                   </div>
 
@@ -253,7 +258,7 @@ export default function ContactSection({ config }) {
                       placeholder="Your Email"
                       value={formData.email}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all"
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-500 transition-all"
                     />
                   </div>
                 </div>
@@ -272,7 +277,7 @@ export default function ContactSection({ config }) {
                     placeholder="Subject"
                     value={formData.subject}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all"
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-500 transition-all"
                   />
                 </div>
 
@@ -299,7 +304,7 @@ export default function ContactSection({ config }) {
                     placeholder="Your Message"
                     value={formData.message}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all resize-none"
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-500 transition-all resize-none"
                   />
                 </div>
 
