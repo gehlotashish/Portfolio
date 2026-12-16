@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { animate, motion, useInView } from 'framer-motion';
 import {
+  ArrowUpRight,
   Briefcase,
   Clock,
   FolderGit2,
@@ -57,10 +58,16 @@ export default function AboutSection({ config, projectCount, skillCount }) {
     },
   ];
 
+  const scrollToSection = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const stats = [
     {
       label: 'Projects Developed',
       value: config?.projectsCount || String(projectCount ?? 3),
+      targetId: 'projects',
       icon: FolderGit2,
       cardClass: 'bg-gradient-to-br from-[#F4EEFF] to-[#EAE3FF] border-indigo-200/70',
       textClass: 'text-indigo-600',
@@ -69,6 +76,7 @@ export default function AboutSection({ config, projectCount, skillCount }) {
     {
       label: 'Years of Learning',
       value: config?.yearsOfLearning || 'Configurable',
+      targetId: 'education',
       icon: GraduationCap,
       cardClass: 'bg-gradient-to-br from-[#EAFBF4] to-[#DCF6EC] border-emerald-200/70',
       textClass: 'text-emerald-600',
@@ -77,6 +85,7 @@ export default function AboutSection({ config, projectCount, skillCount }) {
     {
       label: 'Internship Experience',
       value: config?.internshipExperience || '5 Months',
+      targetId: 'experience',
       icon: Clock,
       cardClass: 'bg-gradient-to-br from-[#FFF6EB] to-[#FFEDD8] border-amber-200/70',
       textClass: 'text-amber-600',
@@ -85,6 +94,7 @@ export default function AboutSection({ config, projectCount, skillCount }) {
     {
       label: 'Technologies',
       value: config?.technologiesCount || String(skillCount ?? 15),
+      targetId: 'skills',
       icon: Layers,
       cardClass: 'bg-gradient-to-br from-[#EEF5FF] to-[#E0ECFF] border-sky-200/70',
       textClass: 'text-sky-600',
@@ -181,14 +191,21 @@ export default function AboutSection({ config, projectCount, skillCount }) {
                 const Icon = stat.icon;
                 const isLongText = stat.value.length > 6;
                 return (
-                  <motion.div
+                  <motion.a
                     key={stat.label}
+                    href={`#${stat.targetId}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToSection(stat.targetId);
+                    }}
                     initial={{ opacity: 0, y: 18, scale: 0.95 }}
                     whileInView={{ opacity: 1, y: 0, scale: 1 }}
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{ duration: 0.4, delay: idx * 0.08 }}
                     whileHover={{ y: -6, scale: 1.02 }}
-                    className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between min-h-[126px] transition-shadow duration-200 hover:shadow-lg ${stat.cardClass}`}
+                    whileTap={{ scale: 0.98 }}
+                    aria-label={`${stat.label}: ${stat.value} — Jump to ${stat.targetId} section`}
+                    className={`group rounded-2xl border p-4 sm:p-5 flex flex-col justify-between min-h-[126px] transition-shadow duration-200 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer ${stat.cardClass}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
@@ -204,10 +221,13 @@ export default function AboutSection({ config, projectCount, skillCount }) {
                         <Icon className="w-4 h-4" />
                       </div>
                     </div>
-                    <p className="text-xs font-semibold text-slate-700 leading-snug mt-3">
-                      {stat.label}
-                    </p>
-                  </motion.div>
+                    <div className="flex items-center justify-between gap-1 mt-3">
+                      <p className="text-xs font-semibold text-slate-700 leading-snug">
+                        {stat.label}
+                      </p>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                    </div>
+                  </motion.a>
                 );
               })}
             </div>

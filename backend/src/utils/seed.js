@@ -147,10 +147,10 @@ export const seedDatabaseIfEmpty = async () => {
       description:
         'Contributed to building responsive web interfaces and enhancing overall layout quality and user experience.',
       responsibilities: [
-        'Developed and maintained responsive web pages using HTML5, CSS3, and JavaScript (ES6+).',
-        'Implemented mobile-first UI layouts and cross-browser responsive components.',
-        'Updated existing webpages, resolved UI layout issues, and improved overall user experience.',
-        'Collaborated with the development team on daily frontend tasks and feature enhancements.',
+        'Engineered and maintained 15+ responsive web pages and reusable UI components using semantic HTML5, CSS3, and JavaScript (ES6+).',
+        'Implemented mobile-first layouts and cross-browser responsive refinements, resolving 25+ UI alignment issues across desktop and mobile viewports.',
+        'Refactored existing frontend views to improve visual consistency, navigation clarity, and overall user experience.',
+        'Collaborated with senior developers in daily sprint workflows to ship feature enhancements and UI updates on schedule.',
       ],
       technologies: ['HTML5', 'CSS3', 'JavaScript', 'Responsive Design', 'UI/UX'],
       order: 1,
@@ -159,17 +159,38 @@ export const seedDatabaseIfEmpty = async () => {
   }
 
   if ((await Education.countDocuments()) === 0) {
-    await Education.create({
-      degree: 'B.Tech – Computer Science',
-      institution: process.env.COLLEGE_NAME || '',
-      university: process.env.UNIVERSITY_NAME || '',
-      passingYear: process.env.PASSING_YEAR || '',
-      duration: '',
-      score: '',
-      description: 'Undergraduate studies focused on software engineering, data structures, databases, and web technologies.',
-      order: 1,
-    });
-    console.log('Seeded B.Tech Computer Science education record');
+    await Education.insertMany([
+      {
+        degree: 'B.Tech – Computer Science',
+        institution: process.env.COLLEGE_NAME || 'BM College Of Technology',
+        university: process.env.UNIVERSITY_NAME || 'RGPV',
+        passingYear: process.env.PASSING_YEAR || '2024-25',
+        duration: '2024 - 2025',
+        score: '7.0',
+        description:
+          'Undergraduate studies focused on software engineering, data structures, databases, and web technologies.',
+        order: 1,
+      },
+      {
+        degree: 'Class XII – Science',
+        institution: 'Malwa Public Higher Secondary',
+        university: 'MPBSE',
+        passingYear: '2020',
+        duration: '2019 - 2020',
+        score: '6.5',
+        order: 2,
+      },
+      {
+        degree: 'Class X – Science',
+        institution: 'Innovative International',
+        university: 'CBSE',
+        passingYear: '2018',
+        duration: '2017 - 2018',
+        score: '6.5',
+        order: 3,
+      },
+    ]);
+    console.log('Seeded education records (B.Tech, Class XII, Class X)');
   }
 
   const existingConfig = await SiteConfig.findOne({ key: 'primary' });
