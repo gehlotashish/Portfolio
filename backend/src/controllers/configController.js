@@ -9,6 +9,7 @@ import Education from '../models/Education.js';
 import { buildCvPdfStream } from '../services/cvService.js';
 import { removeLocalUploadIfManaged } from '../utils/fileCleanup.js';
 import { sanitizeUrlField } from '../utils/validation.js';
+import { logAuditEvent } from '../utils/auditLogger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -162,6 +163,16 @@ export const updateConfig = async (req, res, next) => {
     }
 
     await config.save();
+    await logAuditEvent(req, {
+      action: 'settings_update',
+      entity: 'SiteConfig',
+      entityId: config._id,
+      summary: req.file
+        ? 'Updated portfolio settings & custom CV PDF'
+        : req.body.clearCv === true || req.body.clearCv === 'true'
+          ? 'Updated settings & removed custom CV'
+          : 'Updated portfolio profile & resume settings',
+    });
     const safeConfig = config.toObject();
     delete safeConfig.cvData;
     safeConfig.hasCustomCv = Boolean(safeConfig.cvUrl);
@@ -177,18 +188,26 @@ export const updateConfig = async (req, res, next) => {
 export const downloadCv = async (req, res, next) => {
   try {
     const config = await getOrCreateConfig({ includeCvData: true });
+    const inline = req.query.inline === '1' || req.query.inline === 'true';
+    const forceGenerated = req.query.source === 'generated';
+    const disposition = inline ? 'inline' : 'attachment';
     res.setHeader('Cache-Control', 'no-store');
 
-    if (config.cvData) {
+    if (!forceGenerated && config.cvData) {
       const pdfBuffer = Buffer.from(config.cvData, 'base64');
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', 'attachment; filename="Ashish_Gehlot_CV.pdf"');
+      res.setHeader('Content-Disposition', `${disposition}; filename="Ashish_Gehlot_CV.pdf"`);
       return res.send(pdfBuffer);
     }
 
-    if (config.cvUrl && config.cvUrl.startsWith('/uploads/')) {
+    if (!forceGenerated && config.cvUrl && config.cvUrl.startsWith('/uploads/')) {
       const filePath = path.join(uploadsDir, path.basename(config.cvUrl));
       if (fs.existsSync(filePath)) {
+        if (inline) {
+          res.setHeader('Content-Type', 'application/pdf');
+          res.setHeader('Content-Disposition', 'inline; filename="Ashish_Gehlot_CV.pdf"');
+          return res.sendFile(filePath);
+        }
         return res.download(filePath, 'Ashish_Gehlot_CV.pdf');
       }
     }
@@ -211,13 +230,17 @@ export const downloadCv = async (req, res, next) => {
         : item
     );
 
-    await buildCvPdfStream(res, {
-      config: mergeConfigWithEnv(config),
-      projects,
-      skills,
-      experiences,
-      educations,
-    });
+    await buildCvPdfStream(
+      res,
+      {
+        config: mergeConfigWithEnv(config),
+        projects,
+        skills,
+        experiences,
+        educations,
+      },
+      { inline }
+    );
   } catch (error) {
     next(error);
   }

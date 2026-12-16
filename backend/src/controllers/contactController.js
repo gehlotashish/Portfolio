@@ -1,6 +1,7 @@
 import ContactMessage from '../models/ContactMessage.js';
 import SiteConfig from '../models/SiteConfig.js';
 import { sendContactNotification } from '../services/emailService.js';
+import { logAuditEvent } from '../utils/auditLogger.js';
 
 export const submitContactMessage = async (req, res, next) => {
   try {
@@ -89,6 +90,12 @@ export const markMessageRead = async (req, res, next) => {
     if (!message) {
       return res.status(404).json({ success: false, message: 'Message not found' });
     }
+    await logAuditEvent(req, {
+      action: 'update',
+      entity: 'ContactMessage',
+      entityId: message._id,
+      summary: `Marked message "${message.subject}" as ${message.isRead ? 'read' : 'unread'}`,
+    });
     res.json({ success: true, data: message });
   } catch (error) {
     next(error);
@@ -101,6 +108,12 @@ export const deleteMessage = async (req, res, next) => {
     if (!message) {
       return res.status(404).json({ success: false, message: 'Message not found' });
     }
+    await logAuditEvent(req, {
+      action: 'delete',
+      entity: 'ContactMessage',
+      entityId: message._id,
+      summary: `Deleted contact message from ${message.fullName}`,
+    });
     res.json({ success: true, message: 'Message deleted' });
   } catch (error) {
     next(error);

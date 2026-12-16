@@ -6,6 +6,7 @@ import {
   ExternalLink,
   FolderGit2,
   GraduationCap,
+  History,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -25,6 +26,7 @@ import AdminExperienceTab from '../components/admin/AdminExperienceTab';
 import AdminEducationTab from '../components/admin/AdminEducationTab';
 import AdminMessagesTab from '../components/admin/AdminMessagesTab';
 import AdminSettingsTab from '../components/admin/AdminSettingsTab';
+import AdminActivityTab from '../components/admin/AdminActivityTab';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -33,6 +35,7 @@ const TABS = [
   { id: 'experience', label: 'Experience', icon: Briefcase },
   { id: 'education', label: 'Education', icon: GraduationCap },
   { id: 'messages', label: 'Messages', icon: Mail },
+  { id: 'activity', label: 'Activity', icon: History },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -296,10 +299,12 @@ export default function AdminDashboardPage() {
               {activeTab === 'messages' && (
                 <AdminMessagesTab messages={state.messages} onRefresh={fetchAllData} notify={notify} />
               )}
+              {activeTab === 'activity' && <AdminActivityTab notify={notify} />}
               {activeTab === 'settings' && (
                 <AdminSettingsTab
                   key={state.config ? 'loaded' : 'empty'}
                   config={state.config}
+                  stats={state.stats}
                   onRefresh={fetchAllData}
                   notify={notify}
                 />

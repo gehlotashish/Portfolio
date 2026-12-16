@@ -1,5 +1,6 @@
 import Education from '../models/Education.js';
 import { createCrudHandlers } from '../utils/crudFactory.js';
+import { createReorderHandler } from '../utils/reorderHelper.js';
 
 const handlers = createCrudHandlers(
   Education,
@@ -31,3 +32,4 @@ export const getEducations = async (req, res, next) => {
 export const createEducation = handlers.create;
 export const updateEducation = handlers.update;
 export const deleteEducation = handlers.remove;
+export const reorderEducations = createReorderHandler(Education, 'Education');

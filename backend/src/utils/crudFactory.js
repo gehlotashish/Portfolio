@@ -1,4 +1,8 @@
 import { pickAllowedFields, parseNonNegativeOrder } from './validation.js';
+import { logAuditEvent } from './auditLogger.js';
+
+const getEntityLabel = (doc, resourceName) =>
+  doc?.name || doc?.degree || doc?.company || doc?.title || resourceName;
 
 export const createCrudHandlers = (
   Model,
@@ -27,6 +31,12 @@ export const createCrudHandlers = (
     create: async (req, res, next) => {
       try {
         const item = await Model.create(preparePayload(req.body));
+        await logAuditEvent(req, {
+          action: 'create',
+          entity: resourceName,
+          entityId: item._id,
+          summary: `Created ${resourceName}: ${getEntityLabel(item, resourceName)}`,
+        });
         res.status(201).json({ success: true, data: item });
       } catch (error) {
         next(error);
@@ -42,6 +52,12 @@ export const createCrudHandlers = (
         if (!item) {
           return res.status(404).json({ success: false, message: `${resourceName} not found` });
         }
+        await logAuditEvent(req, {
+          action: 'update',
+          entity: resourceName,
+          entityId: item._id,
+          summary: `Updated ${resourceName}: ${getEntityLabel(item, resourceName)}`,
+        });
         res.json({ success: true, data: item });
       } catch (error) {
         next(error);
@@ -54,6 +70,12 @@ export const createCrudHandlers = (
         if (!item) {
           return res.status(404).json({ success: false, message: `${resourceName} not found` });
         }
+        await logAuditEvent(req, {
+          action: 'delete',
+          entity: resourceName,
+          entityId: item._id,
+          summary: `Deleted ${resourceName}: ${getEntityLabel(item, resourceName)}`,
+        });
         res.json({ success: true, message: `${resourceName} deleted` });
       } catch (error) {
         next(error);

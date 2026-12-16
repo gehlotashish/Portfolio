@@ -1,6 +1,8 @@
 import Project from '../models/Project.js';
 import { removeLocalUploadIfManaged } from '../utils/fileCleanup.js';
 import { parseNonNegativeOrder, pickAllowedFields, sanitizeUrlField } from '../utils/validation.js';
+import { logAuditEvent } from '../utils/auditLogger.js';
+import { createReorderHandler } from '../utils/reorderHelper.js';
 
 const PROJECT_ALLOWED_FIELDS = [
   'title',
@@ -81,6 +83,12 @@ export const createProject = async (req, res, next) => {
     };
 
     const project = await Project.create(payload);
+    await logAuditEvent(req, {
+      action: 'create',
+      entity: 'Project',
+      entityId: project._id,
+      summary: `Created project: ${project.title}`,
+    });
     res.status(201).json({ success: true, data: project });
   } catch (error) {
     if (req.file?.filename) {
@@ -142,6 +150,13 @@ export const updateProject = async (req, res, next) => {
       removeLocalUploadIfManaged(existing.imageUrl);
     }
 
+    await logAuditEvent(req, {
+      action: 'update',
+      entity: 'Project',
+      entityId: project._id,
+      summary: `Updated project: ${project.title}`,
+    });
+
     res.json({ success: true, data: project });
   } catch (error) {
     if (req.file?.filename) {
@@ -159,6 +174,12 @@ export const toggleFeaturedProject = async (req, res, next) => {
     }
     project.featured = !project.featured;
     await project.save();
+    await logAuditEvent(req, {
+      action: 'toggle_featured',
+      entity: 'Project',
+      entityId: project._id,
+      summary: `${project.featured ? 'Featured' : 'Unfeatured'} project: ${project.title}`,
+    });
     res.json({ success: true, data: project });
   } catch (error) {
     next(error);
@@ -172,8 +193,16 @@ export const deleteProject = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Project not found' });
     }
     removeLocalUploadIfManaged(project.imageUrl);
+    await logAuditEvent(req, {
+      action: 'delete',
+      entity: 'Project',
+      entityId: project._id,
+      summary: `Deleted project: ${project.title}`,
+    });
     res.json({ success: true, message: 'Project deleted' });
   } catch (error) {
     next(error);
   }
 };
+
+export const reorderProjects = createReorderHandler(Project, 'Project');

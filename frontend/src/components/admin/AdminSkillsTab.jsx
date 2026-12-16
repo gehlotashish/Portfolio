@@ -3,6 +3,8 @@ import { Edit2, Plus, Search, Trash2, X } from 'lucide-react';
 import { adminApi } from '../../services/api';
 import TechIcon from '../TechIcon';
 import ConfirmDialog from './ConfirmDialog';
+import ReorderControls from './ReorderControls';
+import { useListReorder } from '../../hooks/useListReorder';
 
 const CATEGORIES = ['Frontend', 'Backend', 'Database', 'Tools'];
 const ICON_PRESETS = [
@@ -34,14 +36,24 @@ export default function AdminSkillsTab({ skills, onRefresh, notify }) {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
+  const {
+    orderedItems: orderedSkills,
+    draggedId,
+    reordering,
+    moveItem,
+    getDragProps,
+  } = useListReorder(skills, adminApi.reorderSkills, notify, 'Skills');
+
+  const isFiltered = filterCategory !== 'All' || Boolean(searchQuery.trim());
+
   const filteredSkills = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return skills.filter((s) => {
+    return orderedSkills.filter((s) => {
       if (filterCategory !== 'All' && s.category !== filterCategory) return false;
       if (!q) return true;
       return s.name?.toLowerCase().includes(q) || s.category?.toLowerCase().includes(q);
     });
-  }, [skills, filterCategory, searchQuery]);
+  }, [orderedSkills, filterCategory, searchQuery]);
 
   const openCreate = () => {
     setEditingId(null);
@@ -213,17 +225,28 @@ export default function AdminSkillsTab({ skills, onRefresh, notify }) {
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-          {filteredSkills.map((skill) => (
+          {filteredSkills.map((skill, idx) => (
             <div
               key={skill._id}
-              className="bg-white rounded-2xl border border-slate-200/80 p-4 flex flex-col items-center text-center gap-2.5 shadow-sm"
+              {...getDragProps(skill._id, isFiltered)}
+              className={`bg-white rounded-2xl border p-4 flex flex-col items-center text-center gap-2.5 shadow-sm transition-opacity ${
+                draggedId === skill._id ? 'opacity-60 border-indigo-400' : 'border-slate-200/80'
+              }`}
             >
               <TechIcon iconKey={skill.iconKey} name={skill.name} category={skill.category} />
               <div>
                 <p className="font-semibold text-sm text-[#131936]">{skill.name}</p>
                 <span className="text-[11px] font-medium text-indigo-600">{skill.category}</span>
               </div>
-              <div className="flex items-center gap-1.5 pt-1">
+              <div className="flex items-center gap-1 pt-1">
+                <ReorderControls
+                  compact
+                  disabled={isFiltered || reordering}
+                  disableUp={idx === 0}
+                  disableDown={idx === filteredSkills.length - 1}
+                  onMoveUp={() => moveItem(skill._id, -1)}
+                  onMoveDown={() => moveItem(skill._id, 1)}
+                />
                 <button
                   type="button"
                   onClick={() => openEdit(skill)}

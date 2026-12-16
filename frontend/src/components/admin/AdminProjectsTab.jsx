@@ -4,6 +4,8 @@ import { adminApi } from '../../services/api';
 import { resolveMediaUrl } from '../../utils/media';
 import ConfirmDialog from './ConfirmDialog';
 import ProjectModal from '../ProjectModal';
+import ReorderControls from './ReorderControls';
+import { useListReorder } from '../../hooks/useListReorder';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -44,9 +46,19 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
   const [deleting, setDeleting] = useState(false);
   const [brokenImages, setBrokenImages] = useState({});
 
+  const {
+    orderedItems: orderedProjects,
+    draggedId,
+    reordering,
+    moveItem,
+    getDragProps,
+  } = useListReorder(projects, adminApi.reorderProjects, notify, 'Projects');
+
+  const isFiltered = Boolean(searchQuery.trim()) || featuredFilter !== 'all';
+
   const filteredProjects = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return projects.filter((proj) => {
+    return orderedProjects.filter((proj) => {
       if (featuredFilter === 'featured' && !proj.featured) return false;
       if (featuredFilter === 'standard' && proj.featured) return false;
       if (!q) return true;
@@ -56,7 +68,7 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
         (proj.technologies || []).some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [projects, searchQuery, featuredFilter]);
+  }, [orderedProjects, searchQuery, featuredFilter]);
 
   useEffect(() => {
     if (!imageFile) {
@@ -389,14 +401,17 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredProjects.map((proj) => {
+          {filteredProjects.map((proj, idx) => {
             const imgSrc = resolveMediaUrl(proj.imageUrl);
             const showFallback = !imgSrc || brokenImages[proj._id];
 
             return (
               <div
                 key={proj._id}
-                className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col"
+                {...getDragProps(proj._id, isFiltered)}
+                className={`bg-white rounded-2xl border shadow-sm overflow-hidden flex flex-col transition-opacity ${
+                  draggedId === proj._id ? 'opacity-60 border-indigo-400' : 'border-slate-200/80'
+                }`}
               >
                 <div className="aspect-[16/9] bg-slate-100 relative">
                   {!showFallback ? (
@@ -432,31 +447,41 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
                     <h4 className="font-display font-bold text-base text-[#131936]">{proj.title}</h4>
                     <p className="text-xs text-slate-600 mt-1 line-clamp-2">{proj.description}</p>
                   </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button
-                      type="button"
-                      onClick={() => setViewingProject(proj)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>View</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openEdit(proj)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(proj)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Delete</span>
-                    </button>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <ReorderControls
+                      compact
+                      disabled={isFiltered || reordering}
+                      disableUp={idx === 0}
+                      disableDown={idx === filteredProjects.length - 1}
+                      onMoveUp={() => moveItem(proj._id, -1)}
+                      onMoveDown={() => moveItem(proj._id, 1)}
+                    />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setViewingProject(proj)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>View</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEdit(proj)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(proj)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Edit2, Plus, Trash2, X } from 'lucide-react';
 import { adminApi } from '../../services/api';
 import ConfirmDialog from './ConfirmDialog';
+import ReorderControls from './ReorderControls';
+import { useListReorder } from '../../hooks/useListReorder';
 
 const EMPTY_FORM = {
   company: '',
@@ -21,6 +23,14 @@ export default function AdminExperienceTab({ experiences, onRefresh, notify }) {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  const {
+    orderedItems: orderedExperiences,
+    draggedId,
+    reordering,
+    moveItem,
+    getDragProps,
+  } = useListReorder(experiences, adminApi.reorderExperiences, notify, 'Experience');
 
   const openCreate = () => {
     setEditingId(null);
@@ -194,16 +204,19 @@ export default function AdminExperienceTab({ experiences, onRefresh, notify }) {
         </form>
       )}
 
-      {experiences.length === 0 ? (
+      {orderedExperiences.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
           No experience entries added yet.
         </div>
       ) : (
         <div className="space-y-4">
-          {experiences.map((exp) => (
+          {orderedExperiences.map((exp, idx) => (
             <div
               key={exp._id}
-              className="bg-white rounded-2xl border border-slate-200/80 p-5 flex flex-wrap items-start justify-between gap-4 shadow-sm"
+              {...getDragProps(exp._id)}
+              className={`bg-white rounded-2xl border p-5 flex flex-wrap items-start justify-between gap-4 shadow-sm transition-opacity ${
+                draggedId === exp._id ? 'opacity-60 border-indigo-400' : 'border-slate-200/80'
+              }`}
             >
               <div className="space-y-1 max-w-2xl">
                 <p className="text-xs font-semibold text-indigo-600">{exp.company}</p>
@@ -216,6 +229,13 @@ export default function AdminExperienceTab({ experiences, onRefresh, notify }) {
                 )}
               </div>
               <div className="flex items-center gap-2">
+                <ReorderControls
+                  disabled={reordering}
+                  disableUp={idx === 0}
+                  disableDown={idx === orderedExperiences.length - 1}
+                  onMoveUp={() => moveItem(exp._id, -1)}
+                  onMoveDown={() => moveItem(exp._id, 1)}
+                />
                 <button
                   type="button"
                   onClick={() => openEdit(exp)}

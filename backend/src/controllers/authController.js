@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import Admin from '../models/Admin.js';
+import { logAuditEvent } from '../utils/auditLogger.js';
 
 const signToken = (adminId) => {
   const secret = process.env.JWT_SECRET;
@@ -36,6 +37,14 @@ export const loginAdmin = async (req, res, next) => {
 
     admin.lastLogin = new Date();
     await admin.save({ validateBeforeSave: false });
+
+    await logAuditEvent(req, {
+      actorEmail: admin.email,
+      action: 'login',
+      entity: 'Admin',
+      entityId: admin._id,
+      summary: `Admin signed in (${admin.email})`,
+    });
 
     const token = signToken(admin._id);
 
@@ -96,6 +105,13 @@ export const updateAdminPassword = async (req, res, next) => {
 
     admin.password = newPassword;
     await admin.save();
+
+    await logAuditEvent(req, {
+      action: 'password_update',
+      entity: 'Admin',
+      entityId: admin._id,
+      summary: `Updated admin password (${admin.email})`,
+    });
 
     res.json({ success: true, message: 'Admin password updated successfully' });
   } catch (error) {

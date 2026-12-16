@@ -19,6 +19,7 @@ import educationRoutes from './routes/educationRoutes.js';
 import contactRoutes from './routes/contactRoutes.js';
 import configRoutes from './routes/configRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
+import auditRoutes from './routes/auditRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -35,6 +36,8 @@ app.use(
       directives: {
         ...helmet.contentSecurityPolicy.getDefaultDirectives(),
         'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+        'frame-src': ["'self'", 'blob:'],
+        'object-src': ["'self'", 'blob:'],
       },
     },
   })
@@ -121,6 +124,7 @@ app.use('/api/education', educationRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/config', configRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/audit', auditRoutes);
 
 // Serve built React frontend in production (single-service deployment)
 const frontendDistDir = path.resolve(__dirname, '../../frontend/dist');

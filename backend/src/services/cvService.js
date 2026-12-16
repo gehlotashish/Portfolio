@@ -397,16 +397,19 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
         },
       ];
 
+      const githubHref = config?.githubUrl || 'https://github.com/gehlotashish';
+      const linkedinHref =
+        config?.linkedinUrl || 'https://www.linkedin.com/in/ashish-gehlot-9133b6270';
       const profileLinks = [
         {
           type: 'github',
-          label: `github.com/gehlotashish`,
-          url: config?.githubUrl || 'https://github.com/gehlotashish',
+          label: formatLinkDisplay(githubHref),
+          url: githubHref,
         },
         {
           type: 'linkedin',
-          label: 'linkedin.com/in/ashish-gehlot-9133b6270',
-          url: config?.linkedinUrl || 'https://www.linkedin.com/in/ashish-gehlot-9133b6270',
+          label: formatLinkDisplay(linkedinHref),
+          url: linkedinHref,
         },
       ];
 
@@ -471,7 +474,7 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
 
       // 3. Education
       const sortedEducations = sortEducationsForResume(
-        educations?.length >= 3 ? educations : RESUME_EDUCATION
+        educations?.length > 0 ? educations : RESUME_EDUCATION
       );
       if (sortedEducations.length > 0) {
         drawSectionHeader(doc, 'Education', contentWidth);
@@ -530,9 +533,10 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
       }
 
       // 5. Projects
-      if (RESUME_PROJECTS.length > 0) {
+      const activeProjects = projects?.length > 0 ? projects.slice(0, 4) : RESUME_PROJECTS;
+      if (activeProjects.length > 0) {
         drawSectionHeader(doc, 'Projects', contentWidth);
-        RESUME_PROJECTS.forEach((proj) => {
+        activeProjects.forEach((proj) => {
           const titleLine = proj.category
             ? `-  ${proj.title} - ${proj.category}`
             : `-  ${proj.title}`;
@@ -617,10 +621,13 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
     }
   });
 
-export const buildCvPdfStream = async (res, data) => {
+export const buildCvPdfStream = async (res, data, { inline = false } = {}) => {
   const pdfBuffer = await buildCvPdfBuffer(data);
   res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', 'attachment; filename="Ashish_Gehlot_CV.pdf"');
+  res.setHeader(
+    'Content-Disposition',
+    `${inline ? 'inline' : 'attachment'}; filename="Ashish_Gehlot_CV.pdf"`
+  );
   res.setHeader('Content-Length', String(pdfBuffer.length));
   res.send(pdfBuffer);
 };

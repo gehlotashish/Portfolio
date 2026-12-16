@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Edit2, Plus, Trash2, X } from 'lucide-react';
 import { adminApi } from '../../services/api';
 import ConfirmDialog from './ConfirmDialog';
+import ReorderControls from './ReorderControls';
+import { useListReorder } from '../../hooks/useListReorder';
 
 const EMPTY_FORM = {
   degree: '',
@@ -21,6 +23,14 @@ export default function AdminEducationTab({ educations, onRefresh, notify }) {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  const {
+    orderedItems: orderedEducations,
+    draggedId,
+    reordering,
+    moveItem,
+    getDragProps,
+  } = useListReorder(educations, adminApi.reorderEducations, notify, 'Education');
 
   const openCreate = () => {
     setEditingId(null);
@@ -179,16 +189,19 @@ export default function AdminEducationTab({ educations, onRefresh, notify }) {
         </form>
       )}
 
-      {educations.length === 0 ? (
+      {orderedEducations.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
           No education entries added yet.
         </div>
       ) : (
         <div className="space-y-4">
-          {educations.map((edu) => (
+          {orderedEducations.map((edu, idx) => (
             <div
               key={edu._id}
-              className="bg-white rounded-2xl border border-slate-200/80 p-5 flex flex-wrap items-start justify-between gap-4 shadow-sm"
+              {...getDragProps(edu._id)}
+              className={`bg-white rounded-2xl border p-5 flex flex-wrap items-start justify-between gap-4 shadow-sm transition-opacity ${
+                draggedId === edu._id ? 'opacity-60 border-indigo-400' : 'border-slate-200/80'
+              }`}
             >
               <div className="space-y-1 max-w-2xl">
                 <h4 className="font-display font-bold text-lg text-[#131936]">{edu.degree}</h4>
@@ -202,6 +215,13 @@ export default function AdminEducationTab({ educations, onRefresh, notify }) {
                 )}
               </div>
               <div className="flex items-center gap-2">
+                <ReorderControls
+                  disabled={reordering}
+                  disableUp={idx === 0}
+                  disableDown={idx === orderedEducations.length - 1}
+                  onMoveUp={() => moveItem(edu._id, -1)}
+                  onMoveDown={() => moveItem(edu._id, 1)}
+                />
                 <button
                   type="button"
                   onClick={() => openEdit(edu)}

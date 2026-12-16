@@ -86,6 +86,7 @@ test.describe.serial('Portfolio Admin Panel Deep E2E Verification', () => {
       { button: 'Experience', heading: 'Experience Management' },
       { button: 'Education', heading: 'Education Management' },
       { button: 'Messages', heading: 'Contact Messages' },
+      { button: 'Activity', heading: 'Admin Activity & Audit Logs' },
       { button: 'Settings', heading: 'Profile & Contact Settings' },
       { button: 'Overview', heading: 'Recent Messages' },
     ];
@@ -171,9 +172,14 @@ test.describe.serial('Portfolio Admin Panel Deep E2E Verification', () => {
     }
     await expect(page.getByRole('heading', { name: 'E2E Project Updated' })).toBeVisible();
 
-    // Cleanup: delete test project
+    // Return to admin Projects tab: verify reorder and then delete test project
     await page.goto('/admin');
     await page.getByRole('button', { name: 'Projects', exact: true }).click();
+    await page.getByRole('button', { name: 'Move down' }).first().click();
+    await expect(page.getByText('Projects order updated')).toBeVisible();
+    await page.getByRole('button', { name: 'Move up' }).nth(1).click();
+    await expect(page.getByText('Projects order updated')).toBeVisible();
+
     await page.getByPlaceholder('Search projects or tech...').fill('E2E Project Updated');
     await page.getByRole('button', { name: 'Delete', exact: true }).first().click();
     await page.getByRole('button', { name: 'Delete Project' }).click();
@@ -298,12 +304,20 @@ test.describe.serial('Portfolio Admin Panel Deep E2E Verification', () => {
     await page.goto('/');
     await expect(page.getByText('Bhopal, MP, India').first()).toBeVisible();
 
-    // Restore auto-generated CV and logout
+    // Preview generated ATS CV inline + restore auto-generated CV and logout
     await page.goto('/admin');
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.getByRole('button', { name: 'Preview Generated ATS CV' }).click();
+    await expect(page.locator('iframe[title="Resume PDF Preview"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Close Preview' }).click();
+
     await page.getByRole('button', { name: 'Remove Custom CV' }).click();
     await page.getByRole('button', { name: 'Save Settings' }).click();
     await expect(page.getByText('Active CV: Auto-generated dynamic resume PDF')).toBeVisible();
+
+    // Verify Activity tab shows recorded admin audit events
+    await page.getByRole('button', { name: 'Activity', exact: true }).click();
+    await expect(page.getByText(/Updated portfolio settings/i).first()).toBeVisible();
 
     await page.getByRole('button', { name: 'Logout' }).click();
     await expect(page).toHaveURL(/\/admin\/login$/);

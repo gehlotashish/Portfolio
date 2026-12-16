@@ -39,6 +39,13 @@ export const portfolioApi = {
   getEducations: () => api.get('/education').then((r) => r.data.data),
   submitContact: (payload) => api.post('/contact', payload).then((r) => r.data),
   getCvDownloadUrl: () => `${API_BASE}/config/cv`,
+  fetchCvPreviewBlobUrl: async ({ generatedOnly = false } = {}) => {
+    const res = await api.get('/config/cv', {
+      params: { inline: 1, ...(generatedOnly ? { source: 'generated' } : {}) },
+      responseType: 'blob',
+    });
+    return URL.createObjectURL(res.data);
+  },
 };
 
 export const adminApi = {
@@ -54,21 +61,30 @@ export const adminApi = {
     api.put(`/projects/${id}`, formData).then((r) => r.data.data),
   toggleProjectFeatured: (id) => api.patch(`/projects/${id}/featured`).then((r) => r.data.data),
   deleteProject: (id) => api.delete(`/projects/${id}`).then((r) => r.data),
+  reorderProjects: (orderedIds) => api.patch('/projects/reorder', { orderedIds }).then((r) => r.data),
 
   // Skills
   createSkill: (data) => api.post('/skills', data).then((r) => r.data.data),
   updateSkill: (id, data) => api.put(`/skills/${id}`, data).then((r) => r.data.data),
   deleteSkill: (id) => api.delete(`/skills/${id}`).then((r) => r.data),
+  reorderSkills: (orderedIds) => api.patch('/skills/reorder', { orderedIds }).then((r) => r.data),
 
   // Experience
   createExperience: (data) => api.post('/experience', data).then((r) => r.data.data),
   updateExperience: (id, data) => api.put(`/experience/${id}`, data).then((r) => r.data.data),
   deleteExperience: (id) => api.delete(`/experience/${id}`).then((r) => r.data),
+  reorderExperiences: (orderedIds) =>
+    api.patch('/experience/reorder', { orderedIds }).then((r) => r.data),
 
   // Education
   createEducation: (data) => api.post('/education', data).then((r) => r.data.data),
   updateEducation: (id, data) => api.put(`/education/${id}`, data).then((r) => r.data.data),
   deleteEducation: (id) => api.delete(`/education/${id}`).then((r) => r.data),
+  reorderEducations: (orderedIds) =>
+    api.patch('/education/reorder', { orderedIds }).then((r) => r.data),
+
+  // Audit Logs
+  getAuditLogs: (params = {}) => api.get('/audit', { params }).then((r) => r.data.data),
 
   // Messages
   getMessages: () => api.get('/contact').then((r) => r.data.data),

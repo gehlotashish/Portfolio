@@ -1,8 +1,9 @@
-import { Briefcase, FolderGit2, GraduationCap, Layers, Mail, MailOpen } from 'lucide-react';
+import { Briefcase, FolderGit2, GraduationCap, History, Layers, Mail, MailOpen } from 'lucide-react';
 
 export default function AdminOverviewTab({ stats, onNavigateTab }) {
   const counts = stats?.counts || null;
   const recentMessages = stats?.recentMessages || [];
+  const recentActivity = stats?.recentActivity || [];
 
   const cards = [
     {
@@ -109,6 +110,43 @@ export default function AdminOverviewTab({ stats, onNavigateTab }) {
                 </div>
                 <span className="text-xs text-slate-400 shrink-0">
                   {new Date(msg.createdAt).toLocaleDateString()}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Recent Admin Activity */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <History className="w-4 h-4 text-indigo-600" />
+            <h3 className="font-display font-bold text-lg text-[#131936]">Recent Activity</h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigateTab('activity')}
+            className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+          >
+            View Logs
+          </button>
+        </div>
+
+        {recentActivity.length === 0 ? (
+          <div className="p-8 text-center text-sm text-slate-500">No admin activity logged yet.</div>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {recentActivity.map((log) => (
+              <div key={log._id} className="px-6 py-3.5 flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-[#131936] truncate">{log.summary}</p>
+                  <p className="text-xs text-slate-500">
+                    {log.entity} • {log.actorEmail}
+                  </p>
+                </div>
+                <span className="text-xs text-slate-400 shrink-0">
+                  {new Date(log.createdAt).toLocaleString()}
                 </span>
               </div>
             ))}

@@ -257,6 +257,60 @@ const run = async () => {
       headers: jsonHeaders,
     });
     console.log('✓ Experience, Education, Skill, SiteConfig, and Contact CRUD verified');
+
+    // Reorder endpoints: auth guard (401), validation (400), and persist + restore (200)
+    assert.strictEqual(
+      (
+        await fetch(`${BASE}/projects/reorder`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderedIds: [] }),
+        })
+      ).status,
+      401
+    );
+    assert.strictEqual(
+      (
+        await fetch(`${BASE}/projects/reorder`, {
+          method: 'PATCH',
+          headers: jsonHeaders,
+          body: JSON.stringify({ orderedIds: ['not-valid-id'] }),
+        })
+      ).status,
+      400
+    );
+
+    const origProjectIds = projects.data.map((p) => p._id);
+    if (origProjectIds.length >= 2) {
+      const reversed = [...origProjectIds].reverse();
+      const reorderRes = await fetch(`${BASE}/projects/reorder`, {
+        method: 'PATCH',
+        headers: jsonHeaders,
+        body: JSON.stringify({ orderedIds: reversed }),
+      });
+      assert.strictEqual(reorderRes.status, 200);
+      await fetch(`${BASE}/projects/reorder`, {
+        method: 'PATCH',
+        headers: jsonHeaders,
+        body: JSON.stringify({ orderedIds: origProjectIds }),
+      });
+    }
+
+    // Inline generated ATS CV preview
+    const inlineCvRes = await fetch(`${BASE}/config/cv?inline=1&source=generated`);
+    assert.strictEqual(inlineCvRes.status, 200);
+    assert.ok(inlineCvRes.headers.get('content-disposition')?.includes('inline'));
+    const inlineCvBuf = Buffer.from(await inlineCvRes.arrayBuffer());
+    assert.ok(inlineCvBuf.toString('utf8', 0, 5) === '%PDF-');
+
+    // Audit logs endpoint: auth guard (401) + list recorded events
+    assert.strictEqual((await fetch(`${BASE}/audit`)).status, 401);
+    const auditRes = await fetch(`${BASE}/audit?limit=10`, { headers: jsonHeaders }).then((r) =>
+      r.json()
+    );
+    assert.strictEqual(auditRes.success, true);
+    assert.ok(Array.isArray(auditRes.data.logs) && auditRes.data.logs.length > 0);
+    console.log('✓ Reorder APIs, inline ATS CV preview, and Audit Logs verified');
   } finally {
     proc.kill();
     if (stderr.trim()) {

@@ -3,6 +3,7 @@ import Skill from '../models/Skill.js';
 import Experience from '../models/Experience.js';
 import Education from '../models/Education.js';
 import ContactMessage from '../models/ContactMessage.js';
+import AuditLog from '../models/AuditLog.js';
 
 export const getDashboardStats = async (req, res, next) => {
   try {
@@ -15,6 +16,7 @@ export const getDashboardStats = async (req, res, next) => {
       totalMessages,
       unreadMessages,
       recentMessages,
+      recentActivity,
     ] = await Promise.all([
       Project.countDocuments(),
       Project.countDocuments({ featured: true }),
@@ -24,6 +26,7 @@ export const getDashboardStats = async (req, res, next) => {
       ContactMessage.countDocuments(),
       ContactMessage.countDocuments({ isRead: false }),
       ContactMessage.find().sort({ createdAt: -1 }).limit(5),
+      AuditLog.find().sort({ createdAt: -1 }).limit(5).lean(),
     ]);
 
     res.json({
@@ -39,6 +42,7 @@ export const getDashboardStats = async (req, res, next) => {
           unreadMessages,
         },
         recentMessages,
+        recentActivity,
       },
     });
   } catch (error) {
