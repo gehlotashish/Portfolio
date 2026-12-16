@@ -208,22 +208,21 @@ export default function HeroSection({ config }) {
 
           {/* Right Hero Developer Portrait with Glass Frame & Floating Badges */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 16 }}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
             className="lg:col-span-6 flex justify-center lg:justify-end"
           >
-            <div className="relative w-full max-w-[540px]">
-              {/* Breathing Glow Halo */}
-              <motion.div
-                animate={{ scale: [0.97, 1.05, 0.97], opacity: [0.65, 0.95, 0.65] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                className="pointer-events-none absolute -inset-2 rounded-full bg-gradient-to-tr from-sky-500/30 via-indigo-500/25 to-purple-500/35 blur-3xl"
+            <div className="relative w-full max-w-[420px]">
+              {/* Subtle Ambient Glow Halo */}
+              <div
+                className="pointer-events-none absolute -inset-3 rounded-full bg-gradient-to-tr from-sky-500/25 via-indigo-500/20 to-purple-500/30 blur-3xl opacity-80"
+                aria-hidden="true"
               />
 
-              {/* Subtle Orbiting Ring Accent */}
+              {/* Subtle Frame Accent */}
               <div
-                className="pointer-events-none absolute -inset-3 rounded-[38px] border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent"
+                className="pointer-events-none absolute -inset-2.5 rounded-[34px] border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent"
                 aria-hidden="true"
               />
 
@@ -232,7 +231,7 @@ export default function HeroSection({ config }) {
                 animate={{ y: [-6, 6, -6] }}
                 transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
                 whileHover={{ scale: 1.08, rotate: -2 }}
-                className="hidden sm:flex items-center gap-2 absolute -top-3 left-5 z-20 px-3.5 py-2 rounded-2xl bg-[#0F173D]/90 border border-indigo-400/35 backdrop-blur-xl text-xs font-mono font-bold text-sky-300 shadow-[0_12px_30px_rgba(7,11,30,0.5)] cursor-default"
+                className="hidden sm:flex items-center gap-2 absolute -top-3 left-4 z-20 px-3.5 py-2 rounded-2xl bg-[#0F173D]/90 border border-indigo-400/35 backdrop-blur-xl text-xs font-mono font-bold text-sky-300 shadow-[0_12px_30px_rgba(7,11,30,0.5)] cursor-default"
               >
                 <span className="w-2 h-2 rounded-full bg-sky-400" />
                 <span>{'{ MERN }'}</span>
@@ -242,7 +241,7 @@ export default function HeroSection({ config }) {
                 animate={{ y: [6, -6, 6] }}
                 transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
                 whileHover={{ scale: 1.08, rotate: 2 }}
-                className="hidden sm:flex items-center gap-2 absolute bottom-8 -left-3 z-20 px-3.5 py-2 rounded-2xl bg-[#22164B]/90 border border-purple-400/35 backdrop-blur-xl text-xs font-mono font-bold text-purple-200 shadow-[0_12px_30px_rgba(7,11,30,0.5)] cursor-default"
+                className="hidden sm:flex items-center gap-2 absolute -bottom-3 -left-3 z-20 px-3.5 py-2 rounded-2xl bg-[#22164B]/90 border border-purple-400/35 backdrop-blur-xl text-xs font-mono font-bold text-purple-200 shadow-[0_12px_30px_rgba(7,11,30,0.5)] cursor-default"
               >
                 <span className="w-2 h-2 rounded-full bg-purple-400" />
                 <span>{'</> Full Stack'}</span>
@@ -252,29 +251,22 @@ export default function HeroSection({ config }) {
                 animate={{ y: [-5, 6, -5] }}
                 transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
                 whileHover={{ scale: 1.06 }}
-                className="hidden sm:flex items-center gap-2 absolute top-8 -right-2 z-20 px-3.5 py-2 rounded-2xl bg-[#0D1E45]/90 border border-emerald-400/30 backdrop-blur-xl text-[11px] font-semibold text-emerald-300 shadow-[0_12px_30px_rgba(7,11,30,0.5)] cursor-default"
+                className="hidden sm:flex items-center gap-2 absolute top-6 -right-3 z-20 px-3.5 py-2 rounded-2xl bg-[#0D1E45]/90 border border-emerald-400/30 backdrop-blur-xl text-[11px] font-semibold text-emerald-300 shadow-[0_12px_30px_rgba(7,11,30,0.5)] cursor-default"
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-400" />
                 <span>React • Node • MongoDB</span>
               </motion.div>
 
-              {/* Softly Floating Masked Portrait */}
-              <motion.div
-                animate={{ y: [-4, 4, -4] }}
-                transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative rounded-[32px] overflow-hidden ring-1 ring-white/15 shadow-2xl shadow-indigo-950/70 bg-[#0D1333]/60"
-              >
+              {/* Crisp Native-Sized Portrait Frame (no continuous subpixel motion) */}
+              <div className="relative rounded-[28px] overflow-hidden ring-1 ring-white/15 shadow-2xl shadow-indigo-950/70 bg-[#0D1333]/60">
                 <img
                   src="/images/hero-dev.jpg"
                   alt="Ashish Gehlot working at desk with laptop and code icons"
                   fetchPriority="high"
+                  decoding="async"
                   className="w-full h-auto object-cover block"
                 />
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b1e]/45 via-transparent to-transparent"
-                  aria-hidden="true"
-                />
-              </motion.div>
+              </div>
             </div>
           </motion.div>
         </div>
