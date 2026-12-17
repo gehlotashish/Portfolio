@@ -15,7 +15,13 @@ export const sanitizeUrlField = (
   const trimmed = String(value || '').trim();
   if (!trimmed) return '';
 
-  if (allowRelativeMedia && (trimmed.startsWith('/uploads/') || trimmed.startsWith('/images/'))) {
+  if (
+    allowRelativeMedia &&
+    !trimmed.includes('..') &&
+    (trimmed.startsWith('/uploads/') ||
+      trimmed.startsWith('/images/') ||
+      trimmed.startsWith('/videos/'))
+  ) {
     return trimmed;
   }
 

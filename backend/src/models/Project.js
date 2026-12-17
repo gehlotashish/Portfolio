@@ -37,6 +37,11 @@ const projectSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    videoUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     liveUrl: {
       type: String,
       trim: true,

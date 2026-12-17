@@ -25,3 +25,25 @@ export const resolveMediaUrl = (path) => {
   }
   return trimmed;
 };
+
+export const getYouTubeEmbedUrl = (url) => {
+  if (!url || typeof url !== 'string') return '';
+  try {
+    const parsed = new URL(url.trim());
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+    let videoId = '';
+    if (host === 'youtu.be') {
+      videoId = parsed.pathname.slice(1).split('/')[0];
+    } else if (host === 'youtube.com' || host === 'm.youtube.com') {
+      if (parsed.pathname === '/watch') {
+        videoId = parsed.searchParams.get('v') || '';
+      } else if (parsed.pathname.startsWith('/embed/') || parsed.pathname.startsWith('/shorts/')) {
+        videoId = parsed.pathname.split('/')[2] || '';
+      }
+    }
+    if (!videoId || !/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) return '';
+    return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+  } catch {
+    return '';
+  }
+};

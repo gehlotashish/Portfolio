@@ -11,6 +11,7 @@ const PROJECT_ALLOWED_FIELDS = [
   'technologies',
   'features',
   'imageUrl',
+  'videoUrl',
   'liveUrl',
   'githubUrl',
   'featured',
@@ -76,6 +77,10 @@ export const createProject = async (req, res, next) => {
             allowRelativeMedia: true,
             allowDataImage: true,
           }),
+      videoUrl: sanitizeUrlField(req.body.videoUrl, {
+        fieldName: 'Video URL',
+        allowRelativeMedia: true,
+      }),
       liveUrl: sanitizeUrlField(req.body.liveUrl, { fieldName: 'Live Demo URL' }),
       githubUrl: sanitizeUrlField(req.body.githubUrl, { fieldName: 'GitHub URL' }),
       featured: req.body.featured === true || req.body.featured === 'true',
@@ -123,6 +128,12 @@ export const updateProject = async (req, res, next) => {
     }
     if (req.body.liveUrl !== undefined) {
       updates.liveUrl = sanitizeUrlField(req.body.liveUrl, { fieldName: 'Live Demo URL' });
+    }
+    if (req.body.videoUrl !== undefined) {
+      updates.videoUrl = sanitizeUrlField(req.body.videoUrl, {
+        fieldName: 'Video URL',
+        allowRelativeMedia: true,
+      });
     }
     if (req.body.githubUrl !== undefined) {
       updates.githubUrl = sanitizeUrlField(req.body.githubUrl, { fieldName: 'GitHub URL' });

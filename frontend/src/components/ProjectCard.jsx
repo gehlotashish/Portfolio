@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion';
-import { ExternalLink, Eye, Github, Layers, Sparkles } from 'lucide-react';
+import { ExternalLink, Eye, Github, Layers, Play, Sparkles } from 'lucide-react';
 import { resolveMediaUrl } from '../utils/media';
 
-export default function ProjectCard({ project, index, onViewDetails }) {
+export default function ProjectCard({ project, index, onViewDetails, onWatchTeaser }) {
   const imageSrc = resolveMediaUrl(project.imageUrl);
+  const videoSrc = resolveMediaUrl(project.videoUrl);
 
   return (
     <motion.article
@@ -94,6 +95,19 @@ export default function ProjectCard({ project, index, onViewDetails }) {
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Live Demo</span>
             </motion.a>
+          )}
+
+          {videoSrc && (
+            <motion.button
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              type="button"
+              onClick={() => (onWatchTeaser ? onWatchTeaser(project) : onViewDetails(project))}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300/80 transition-colors shadow-sm"
+            >
+              <Play className="w-3.5 h-3.5 fill-amber-700 text-amber-700" />
+              <span>Watch Teaser</span>
+            </motion.button>
           )}
 
           {project.githubUrl && (

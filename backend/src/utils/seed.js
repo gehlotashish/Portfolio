@@ -30,6 +30,7 @@ const initialProjects = [
       'Authentication',
     ],
     imageUrl: '/images/project-farmwise.jpg',
+    videoUrl: '/videos/farmwise-teaser.mp4',
     liveUrl: 'https://farm-wise-chi.vercel.app/',
     githubUrl: '',
     featured: true,
@@ -131,6 +132,12 @@ export const seedDatabaseIfEmpty = async () => {
   if ((await Project.countDocuments()) === 0) {
     await Project.insertMany(initialProjects);
     console.log('Seeded initial featured projects (FarmWise, VyaparDesk, Personal Portfolio)');
+  } else {
+    // Backfill FarmWise teaser video URL only when the field has never been set
+    await Project.updateMany(
+      { title: /^farmwise$/i, videoUrl: { $exists: false } },
+      { $set: { videoUrl: '/videos/farmwise-teaser.mp4' } }
+    );
   }
 
   if ((await Skill.countDocuments()) === 0) {

@@ -1,9 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, ExternalLink, Github, X } from 'lucide-react';
-import { resolveMediaUrl } from '../utils/media';
+import { CheckCircle2, ExternalLink, Github, Image as ImageIcon, Play, X } from 'lucide-react';
+import { getYouTubeEmbedUrl, resolveMediaUrl } from '../utils/media';
 
-export default function ProjectModal({ project, onClose }) {
+export default function ProjectModal({ project, initialMediaMode = 'details', onClose }) {
+  const imageSrc = project ? resolveMediaUrl(project.imageUrl) : '';
+  const videoSrc = project ? resolveMediaUrl(project.videoUrl) : '';
+  const youTubeEmbedUrl = getYouTubeEmbedUrl(videoSrc);
+  const [mediaMode, setMediaMode] = useState('image');
+  const [videoError, setVideoError] = useState(false);
+
+  useEffect(() => {
+    if (!project) return;
+    setVideoError(false);
+    setMediaMode(initialMediaMode === 'video' && videoSrc ? 'video' : imageSrc ? 'image' : videoSrc ? 'video' : 'image');
+  }, [project, initialMediaMode, imageSrc, videoSrc]);
+
   useEffect(() => {
     if (!project) return;
     const onKeyDown = (e) => {
@@ -12,8 +24,6 @@ export default function ProjectModal({ project, onClose }) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [project, onClose]);
-
-  const imageSrc = project ? resolveMediaUrl(project.imageUrl) : '';
 
   return (
     <AnimatePresence>
@@ -48,13 +58,84 @@ export default function ProjectModal({ project, onClose }) {
               <X className="w-5 h-5" />
             </motion.button>
 
-            {imageSrc && (
-              <div className="aspect-[16/9] bg-navy-900 overflow-hidden">
-                <img
-                  src={imageSrc}
-                  alt={`${project.title} preview`}
-                  className="w-full h-full object-cover"
-                />
+            {(imageSrc || videoSrc) && (
+              <div className="relative aspect-[16/9] bg-slate-950 overflow-hidden">
+                {videoSrc && mediaMode === 'video' ? (
+                  youTubeEmbedUrl ? (
+                    <iframe
+                      src={youTubeEmbedUrl}
+                      title={`${project.title} teaser video`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="w-full h-full border-0"
+                    />
+                  ) : videoError ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center text-slate-300 gap-2 p-6 text-center">
+                      <Play className="w-9 h-9 text-amber-400" />
+                      <p className="text-sm font-medium">Unable to play teaser video in this browser.</p>
+                      <a
+                        href={videoSrc}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold text-indigo-300 underline hover:text-indigo-200"
+                      >
+                        Open video directly
+                      </a>
+                    </div>
+                  ) : (
+                    <video
+                      key={videoSrc}
+                      src={videoSrc}
+                      poster={imageSrc || undefined}
+                      controls
+                      autoPlay
+                      playsInline
+                      preload="metadata"
+                      onError={() => setVideoError(true)}
+                      className="w-full h-full object-contain bg-slate-950"
+                    />
+                  )
+                ) : (
+                  imageSrc && (
+                    <img
+                      src={imageSrc}
+                      alt={`${project.title} preview`}
+                      className="w-full h-full object-cover"
+                    />
+                  )
+                )}
+
+                {videoSrc && imageSrc && (
+                  <div className="absolute top-4 left-4 z-10 inline-flex items-center gap-1 p-1 rounded-full bg-[#070B1E]/80 backdrop-blur-md border border-white/15 shadow-lg">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVideoError(false);
+                        setMediaMode('video');
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                        mediaMode === 'video'
+                          ? 'bg-amber-400 text-slate-950 shadow-sm'
+                          : 'text-white/85 hover:text-white'
+                      }`}
+                    >
+                      <Play className="w-3 h-3 fill-current" />
+                      <span>Teaser Video</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMediaMode('image')}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                        mediaMode === 'image'
+                          ? 'bg-white text-slate-950 shadow-sm'
+                          : 'text-white/85 hover:text-white'
+                      }`}
+                    >
+                      <ImageIcon className="w-3 h-3" />
+                      <span>Screenshot</span>
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 

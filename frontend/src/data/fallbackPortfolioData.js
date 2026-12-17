@@ -52,6 +52,7 @@ const fallbackPortfolioData = {
       technologies: ['React.js', 'JavaScript', 'Node.js', 'Express.js', 'MongoDB'],
       features: ['Farmer Dashboard', 'Crop Management', 'Crop Calendar', 'Mandi Prices', 'Government Schemes', 'AI Assistant', 'Authentication'],
       imageUrl: '/images/project-farmwise.jpg',
+      videoUrl: '/videos/farmwise-teaser.mp4',
       liveUrl: 'https://farm-wise-chi.vercel.app/',
       featured: true,
       order: 1,

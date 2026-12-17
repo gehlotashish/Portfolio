@@ -112,6 +112,7 @@ const run = async () => {
     fd.append('description', 'Temporary verification project with uploaded image.');
     fd.append('technologies', 'React.js, Node.js');
     fd.append('features', 'Feature A, Feature B');
+    fd.append('videoUrl', '/videos/farmwise-teaser.mp4');
     fd.append('featured', 'false');
     const pngBytes = Buffer.from(
       '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
@@ -125,7 +126,15 @@ const run = async () => {
       body: fd,
     }).then((r) => r.json());
     assert.strictEqual(createdProj.success, true);
+    assert.strictEqual(createdProj.data.videoUrl, '/videos/farmwise-teaser.mp4');
     assert.ok(createdProj.data.imageUrl.startsWith('/uploads/'));
+
+    const badVideoRes = await fetch(`${BASE}/projects/${createdProj.data._id}`, {
+      method: 'PUT',
+      headers: jsonHeaders,
+      body: JSON.stringify({ videoUrl: '/videos/../secret.mp4' }),
+    });
+    assert.strictEqual(badVideoRes.status, 400);
 
     const uploadedDiskPath = path.join(BACKEND_DIR, createdProj.data.imageUrl);
     assert.ok(fs.existsSync(uploadedDiskPath), 'Uploaded file should exist on disk');

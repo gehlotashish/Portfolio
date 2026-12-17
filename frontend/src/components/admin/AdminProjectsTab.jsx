@@ -18,6 +18,14 @@ const isSafeHttpUrl = (val) => {
     return false;
   }
 };
+const isSafeMediaUrl = (val) => {
+  if (!val || !val.trim()) return true;
+  const trimmed = val.trim();
+  if (!trimmed.includes('..') && (trimmed.startsWith('/videos/') || trimmed.startsWith('/uploads/') || trimmed.startsWith('/images/'))) {
+    return true;
+  }
+  return isSafeHttpUrl(trimmed);
+};
 
 const EMPTY_FORM = {
   title: '',
@@ -26,6 +34,7 @@ const EMPTY_FORM = {
   technologies: '',
   features: '',
   imageUrl: '',
+  videoUrl: '',
   liveUrl: '',
   githubUrl: '',
   featured: false,
@@ -96,6 +105,7 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
       technologies: (proj.technologies || []).join(', '),
       features: (proj.features || []).join(', '),
       imageUrl: proj.imageUrl || '',
+      videoUrl: proj.videoUrl || '',
       liveUrl: proj.liveUrl || '',
       githubUrl: proj.githubUrl || '',
       featured: Boolean(proj.featured),
@@ -140,6 +150,10 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
     }
     if (!isSafeHttpUrl(form.githubUrl)) {
       notify('error', 'GitHub URL must start with http:// or https://.');
+      return;
+    }
+    if (!isSafeMediaUrl(form.videoUrl)) {
+      notify('error', 'Teaser Video URL must start with http(s):// or /videos/.');
       return;
     }
 
@@ -319,6 +333,13 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
             />
           </div>
 
+          <input
+            placeholder="Teaser Video URL (optional, e.g. /videos/farmwise-teaser.mp4 or YouTube/MP4 URL)"
+            value={form.videoUrl}
+            onChange={(e) => setForm({ ...form, videoUrl: e.target.value })}
+            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+          />
+
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
             <input
               placeholder="Image URL (or upload)"
@@ -444,7 +465,14 @@ export default function AdminProjectsTab({ projects, onRefresh, notify }) {
                 <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                   <div>
                     <p className="text-[11px] font-semibold text-indigo-600 uppercase">{proj.category}</p>
-                    <h4 className="font-display font-bold text-base text-[#131936]">{proj.title}</h4>
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="font-display font-bold text-base text-[#131936] truncate">{proj.title}</h4>
+                      {proj.videoUrl && (
+                        <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                          Teaser
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-slate-600 mt-1 line-clamp-2">{proj.description}</p>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">

@@ -6,7 +6,7 @@ import ProjectCard from '../components/ProjectCard';
 import ProjectModal from '../components/ProjectModal';
 
 export default function ProjectsSection({ projects = [] }) {
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [modalState, setModalState] = useState({ project: null, mode: 'details' });
   const [showAll, setShowAll] = useState(false);
 
   const featuredList = projects.filter((p) => p.featured);
@@ -29,7 +29,8 @@ export default function ProjectsSection({ projects = [] }) {
               key={project._id || project.title}
               project={project}
               index={index}
-              onViewDetails={setSelectedProject}
+              onViewDetails={(proj) => setModalState({ project: proj, mode: 'details' })}
+              onWatchTeaser={(proj) => setModalState({ project: proj, mode: 'video' })}
             />
           ))}
         </motion.div>
@@ -50,7 +51,11 @@ export default function ProjectsSection({ projects = [] }) {
         )}
       </div>
 
-      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ProjectModal
+        project={modalState.project}
+        initialMediaMode={modalState.mode}
+        onClose={() => setModalState({ project: null, mode: 'details' })}
+      />
     </section>
   );
 }

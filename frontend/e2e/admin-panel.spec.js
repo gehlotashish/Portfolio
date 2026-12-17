@@ -300,9 +300,21 @@ test.describe.serial('Portfolio Admin Panel Deep E2E Verification', () => {
     expect(customCvResp.status()).toBe(200);
     expect(await customCvResp.text()).toContain('%PlaywrightE2ECV');
 
-    // Public portfolio reflects updated profile settings
+    // Public portfolio reflects updated profile settings + lazy FarmWise teaser video
     await page.goto('/');
     await expect(page.getByText('Bhopal, MP, India').first()).toBeVisible();
+    await expect(page.locator('video')).toHaveCount(0);
+
+    const farmwiseCard = page.locator('article').filter({ hasText: 'FARMWISE' }).first();
+    await expect(farmwiseCard.getByRole('link', { name: 'Live Demo' })).toBeVisible();
+    await farmwiseCard.getByRole('button', { name: 'Watch Teaser' }).click();
+
+    const teaserVideo = page.getByRole('dialog').locator('video');
+    await expect(teaserVideo).toBeVisible();
+    await expect(teaserVideo).toHaveAttribute('src', '/videos/farmwise-teaser.mp4');
+    await page.getByRole('dialog').getByRole('button', { name: 'Screenshot' }).click();
+    await expect(page.getByRole('dialog').locator('img')).toBeVisible();
+    await page.getByRole('button', { name: 'Close project details' }).click();
 
     // Preview generated ATS CV inline + restore auto-generated CV and logout
     await page.goto('/admin');
