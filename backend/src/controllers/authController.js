@@ -10,7 +10,7 @@ const signToken = (adminId) => {
     throw err;
   }
   return jwt.sign({ id: adminId }, secret, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
+    expiresIn: process.env.JWT_EXPIRES_IN || '12h',
   });
 };
 

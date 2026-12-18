@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 
 const ADMIN_EMAIL = 'e2e-admin@ashishgehlot.dev';
 const ADMIN_PASSWORD = 'E2eTestPass@2026';
+const ADMIN_BASE_PATH = '/ashish-control-panel';
+const ADMIN_LOGIN_PATH = `${ADMIN_BASE_PATH}/login`;
 
 const TINY_PNG_BUFFER = Buffer.from(
   '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
@@ -38,11 +40,11 @@ const attachErrorListeners = (page, { allow401 = false } = {}) => {
 };
 
 const loginAsAdmin = async (page) => {
-  await page.goto('/admin/login');
+  await page.goto(ADMIN_LOGIN_PATH);
   await page.locator('#admin-email').fill(ADMIN_EMAIL);
   await page.locator('#admin-password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign In to Dashboard' }).click();
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/ashish-control-panel$/);
   await expect(page.getByText(`Signed in as ${ADMIN_EMAIL}`)).toBeVisible();
 };
 
@@ -50,8 +52,15 @@ test.describe.serial('Portfolio Admin Panel Deep E2E Verification', () => {
   test('1. Unauthorized access redirects to login and invalid login shows error', async ({ page }) => {
     const tracker = attachErrorListeners(page, { allow401: true });
 
+    // Direct /admin and /admin/login probes must silently redirect to public home
     await page.goto('/admin');
-    await expect(page).toHaveURL(/\/admin\/login$/);
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto('/admin/login');
+    await expect(page).toHaveURL(/\/$/);
+
+    // Unauthenticated stealth admin path redirects to stealth login
+    await page.goto(ADMIN_BASE_PATH);
+    await expect(page).toHaveURL(/\/ashish-control-panel\/login$/);
 
     await page.locator('#admin-email').fill(ADMIN_EMAIL);
     await page.locator('#admin-password').fill('WrongPassword!999');
@@ -76,7 +85,7 @@ test.describe.serial('Portfolio Admin Panel Deep E2E Verification', () => {
 
     // Refresh persistence check
     await page.reload();
-    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page).toHaveURL(/\/ashish-control-panel$/);
     await expect(page.getByText(`Signed in as ${ADMIN_EMAIL}`)).toBeVisible();
 
     // All sidebar navigation
@@ -173,7 +182,7 @@ test.describe.serial('Portfolio Admin Panel Deep E2E Verification', () => {
     await expect(page.getByRole('heading', { name: 'E2E Project Updated' })).toBeVisible();
 
     // Return to admin Projects tab: verify reorder and then delete test project
-    await page.goto('/admin');
+    await page.goto(ADMIN_BASE_PATH);
     await page.getByRole('button', { name: 'Projects', exact: true }).click();
     await page.getByRole('button', { name: 'Move down' }).first().click();
     await expect(page.getByText('Projects order updated')).toBeVisible();
@@ -232,7 +241,7 @@ test.describe.serial('Portfolio Admin Panel Deep E2E Verification', () => {
     await expect(page.getByText('M.Tech E2E Testing').first()).toBeVisible();
 
     // Cleanup Skill, Experience, Education
-    await page.goto('/admin');
+    await page.goto(ADMIN_BASE_PATH);
     await page.getByRole('button', { name: 'Skills', exact: true }).click();
     await page.getByPlaceholder('Search skills...').fill('PlaywrightUpdated');
     await page.getByRole('button', { name: 'Delete PlaywrightUpdated' }).click();
@@ -351,7 +360,7 @@ test.describe.serial('Portfolio Admin Panel Deep E2E Verification', () => {
     await page.getByRole('button', { name: 'Close project details' }).click();
 
     // Preview generated ATS CV inline + restore auto-generated CV and logout
-    await page.goto('/admin');
+    await page.goto(ADMIN_BASE_PATH);
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('button', { name: 'Preview Generated ATS CV' }).click();
     await expect(page.locator('iframe[title="Resume PDF Preview"]')).toBeVisible();
@@ -366,11 +375,11 @@ test.describe.serial('Portfolio Admin Panel Deep E2E Verification', () => {
     await expect(page.getByText(/Updated portfolio settings/i).first()).toBeVisible();
 
     await page.getByRole('button', { name: 'Logout' }).click();
-    await expect(page).toHaveURL(/\/admin\/login$/);
+    await expect(page).toHaveURL(/\/ashish-control-panel\/login$/);
 
     // Protected route check after logout
-    await page.goto('/admin');
-    await expect(page).toHaveURL(/\/admin\/login$/);
+    await page.goto(ADMIN_BASE_PATH);
+    await expect(page).toHaveURL(/\/ashish-control-panel\/login$/);
 
     tracker.assertClean();
   });

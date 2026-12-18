@@ -54,7 +54,7 @@ export default function ProjectModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070B1E]/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#070B1E]/75 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="project-modal-title"
@@ -65,7 +65,7 @@ export default function ProjectModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-            className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-[30px] shadow-2xl border border-indigo-200/70"
+            className="relative w-full max-w-3xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto bg-white rounded-2xl sm:rounded-[30px] shadow-2xl border border-indigo-200/70"
             onClick={(e) => e.stopPropagation()}
           >
             {!(imageSrc || videoSrc) && (
@@ -84,7 +84,7 @@ export default function ProjectModal({
             {(imageSrc || videoSrc) && (
               <div>
                 {/* Dedicated unobstructed media bar above the frame */}
-                <div className="bg-[#0B1026] border-b border-white/10 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="bg-[#0B1026] border-b border-white/10 px-3 sm:px-5 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     {videoSrc && imageSrc ? (
                       <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white/10 border border-white/10">
@@ -95,7 +95,7 @@ export default function ProjectModal({
                             setIsBuffering(!youTubeEmbedUrl);
                             setMediaMode('video');
                           }}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                          className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-colors ${
                             mediaMode === 'video'
                               ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-sm'
                               : 'text-white/80 hover:text-white'
@@ -110,7 +110,7 @@ export default function ProjectModal({
                             setIsBuffering(false);
                             setMediaMode('image');
                           }}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                          className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-colors ${
                             mediaMode === 'image'
                               ? 'bg-white text-slate-950 shadow-sm'
                               : 'text-white/80 hover:text-white'
@@ -232,7 +232,7 @@ export default function ProjectModal({
               </div>
             )}
 
-            <div className="p-6 sm:p-8 space-y-6">
+            <div className="p-4 sm:p-8 space-y-5 sm:space-y-6">
               <div>
                 <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 mb-2">
                   {project.category}

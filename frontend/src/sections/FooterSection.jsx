@@ -25,7 +25,7 @@ export default function FooterSection({ config }) {
   };
 
   return (
-    <footer className="relative footer-bg-mesh text-slate-300 pt-16 pb-8 overflow-hidden">
+    <footer className="relative footer-bg-mesh text-slate-300 pt-14 sm:pt-16 pb-20 sm:pb-8 overflow-hidden">
       <div className="pointer-events-none absolute inset-0 hero-grid-pattern opacity-45" aria-hidden="true" />
       {/* Subtle top curve transitioning from light lavender */}
       <div className="absolute top-0 left-0 right-0 leading-none pointer-events-none">
@@ -203,7 +203,7 @@ export default function FooterSection({ config }) {
         </motion.div>
 
         {/* Bottom Bar */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400 sm:pr-16">
           <p>
             Copyright © 2026 Ashish Gehlot. <span className="text-slate-500">All Rights Reserved.</span>
           </p>

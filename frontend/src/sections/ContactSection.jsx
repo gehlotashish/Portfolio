@@ -104,7 +104,7 @@ export default function ContactSection({ config }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="relative section-card-surface rounded-[32px] overflow-hidden p-6 sm:p-10 lg:p-12"
+          className="relative section-card-surface rounded-[24px] sm:rounded-[32px] overflow-hidden p-4 sm:p-8 lg:p-12"
         >
           <motion.div
             initial={{ scaleX: 0 }}
@@ -135,7 +135,7 @@ export default function ContactSection({ config }) {
                 {config?.email && (
                   <motion.div
                     whileHover={{ x: 4 }}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50/80 hover:bg-indigo-50/60 border border-slate-100 hover:border-indigo-200/70 text-sm text-slate-700 transition-colors"
+                    className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50/80 hover:bg-indigo-50/60 border border-slate-100 hover:border-indigo-200/70 text-sm text-slate-700 transition-colors"
                   >
                     <a
                       href={`mailto:${config.email}`}
@@ -251,7 +251,7 @@ export default function ContactSection({ config }) {
             </div>
 
             {/* Right Side: Functional Contact Form */}
-            <div className="lg:col-span-5 bg-slate-50/70 border border-slate-200/70 rounded-2xl p-5 sm:p-6">
+            <div className="lg:col-span-5 bg-slate-50/70 border border-slate-200/70 rounded-2xl p-4 sm:p-6">
               <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                 <div className="hidden" aria-hidden="true">
                   <label htmlFor="website">Website</label>

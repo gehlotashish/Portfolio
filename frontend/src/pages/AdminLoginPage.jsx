@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Loader2, Lock, Mail } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
+import { ADMIN_BASE_PATH, useNoIndexMeta } from '../utils/adminRoutes';
 
 export default function AdminLoginPage() {
   const { isAuthenticated, loading: authLoading, login } = useAuth();
@@ -13,6 +14,8 @@ export default function AdminLoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  useNoIndexMeta();
+
   if (authLoading) {
     return (
       <div className="min-h-screen hero-bg-mesh flex items-center justify-center text-white">
@@ -22,7 +25,7 @@ export default function AdminLoginPage() {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/admin" replace />;
+    return <Navigate to={ADMIN_BASE_PATH} replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -36,7 +39,7 @@ export default function AdminLoginPage() {
     try {
       setSubmitting(true);
       await login(email.trim(), password);
-      navigate('/admin', { replace: true });
+      navigate(ADMIN_BASE_PATH, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password.');
     } finally {
@@ -79,7 +82,8 @@ export default function AdminLoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@ashishgehlot.dev"
+                autoComplete="off"
+                placeholder="Enter admin email"
                 className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
               />
             </div>

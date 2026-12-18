@@ -126,7 +126,7 @@ export default function AboutSection({ config, projectCount, skillCount }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative overflow-hidden section-card-surface rounded-[30px] p-6 sm:p-9 lg:p-11"
+          className="relative overflow-hidden section-card-surface rounded-[24px] sm:rounded-[30px] p-4 sm:p-8 lg:p-10 xl:p-11"
         >
           <motion.div
             initial={{ scaleX: 0 }}
@@ -161,7 +161,7 @@ export default function AboutSection({ config, projectCount, skillCount }) {
             </motion.div>
 
             {/* Middle Bio + Personal Info */}
-            <div className="lg:col-span-5 space-y-5">
+            <div className="lg:col-span-4 xl:col-span-5 space-y-5">
               <div>
                 <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-bold tracking-[0.14em] uppercase bg-indigo-50 text-indigo-700 border border-indigo-200/70 mb-3">
                   <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
@@ -228,7 +228,7 @@ export default function AboutSection({ config, projectCount, skillCount }) {
             </div>
 
             {/* Right 2x2 Pastel Statistics Cards */}
-            <div className="lg:col-span-4 grid grid-cols-2 gap-4">
+            <div className="lg:col-span-5 xl:col-span-4 grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:gap-4">
               {stats.map((stat, idx) => {
                 const Icon = stat.icon;
                 const isLongText = stat.value.length > 6;
@@ -247,7 +247,7 @@ export default function AboutSection({ config, projectCount, skillCount }) {
                     whileHover={{ y: -6, scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     aria-label={`${stat.label}: ${stat.value} — Jump to ${stat.targetId} section`}
-                    className={`group rounded-2xl border p-4 sm:p-5 flex flex-col justify-between min-h-[126px] transition-shadow duration-200 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer ${stat.cardClass}`}
+                    className={`group rounded-2xl border p-3.5 sm:p-4 xl:p-5 flex flex-col justify-between min-h-[110px] sm:min-h-[124px] min-w-0 transition-shadow duration-200 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer ${stat.cardClass}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
@@ -258,13 +258,13 @@ export default function AboutSection({ config, projectCount, skillCount }) {
                         <AnimatedStatValue value={stat.value} />
                       </span>
                       <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${stat.iconBg}`}
+                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 ${stat.iconBg}`}
                       >
                         <Icon className="w-4 h-4" />
                       </div>
                     </div>
-                    <div className="flex items-center justify-between gap-1 mt-3">
-                      <p className="text-xs font-semibold text-slate-700 leading-snug">
+                    <div className="flex items-center justify-between gap-1.5 mt-3 min-w-0">
+                      <p className="text-[11px] sm:text-xs font-semibold text-slate-700 leading-snug break-words">
                         {stat.label}
                       </p>
                       <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />

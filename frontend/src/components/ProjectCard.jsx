@@ -124,11 +124,11 @@ export default function ProjectCard({ project, index, onViewDetails, onWatchTeas
       </div>
 
       {/* Body */}
-      <div className="p-6 pt-5 flex flex-col flex-1 justify-between gap-5">
+      <div className="p-4 sm:p-5 lg:p-5 xl:p-6 pt-4 sm:pt-5 flex flex-col flex-1 justify-between gap-4 sm:gap-5">
         <div className="space-y-2.5">
           <h3
             onClick={() => onViewDetails(project)}
-            className="font-display text-xl font-bold text-[#131936] tracking-tight group-hover:text-indigo-600 transition-colors cursor-pointer"
+            className="font-display text-lg sm:text-xl font-bold text-[#131936] tracking-tight group-hover:text-indigo-600 transition-colors cursor-pointer"
           >
             {project.title}
           </h3>
@@ -150,7 +150,7 @@ export default function ProjectCard({ project, index, onViewDetails, onWatchTeas
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
           {project.liveUrl && (
             <motion.a
               whileHover={{ scale: 1.04 }}
@@ -158,7 +158,7 @@ export default function ProjectCard({ project, index, onViewDetails, onWatchTeas
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="gradient-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white shadow-sm whitespace-nowrap"
+              className="gradient-btn inline-flex items-center justify-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-[11px] xl:text-xs font-semibold text-white shadow-sm whitespace-nowrap"
             >
               <ExternalLink className="w-3.5 h-3.5 shrink-0" />
               <span>Live Demo</span>
@@ -171,7 +171,7 @@ export default function ProjectCard({ project, index, onViewDetails, onWatchTeas
               whileTap={{ scale: 0.96 }}
               type="button"
               onClick={() => (onWatchTeaser ? onWatchTeaser(project) : onViewDetails(project))}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors shadow-sm whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-[11px] xl:text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors shadow-sm whitespace-nowrap"
             >
               <Play className="w-3.5 h-3.5 fill-indigo-600 text-indigo-600 shrink-0" />
               <span>Watch Teaser</span>
@@ -185,7 +185,7 @@ export default function ProjectCard({ project, index, onViewDetails, onWatchTeas
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-[11px] xl:text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors whitespace-nowrap"
             >
               <Github className="w-3.5 h-3.5 shrink-0" />
               <span>GitHub</span>
@@ -198,7 +198,9 @@ export default function ProjectCard({ project, index, onViewDetails, onWatchTeas
             type="button"
             onClick={() => onViewDetails(project)}
             aria-label="View Details"
-            className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80 transition-colors whitespace-nowrap"
+            className={`${
+              project.liveUrl && videoSrc && !project.githubUrl ? 'col-span-2 sm:col-span-1' : ''
+            } sm:ml-auto inline-flex items-center justify-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-[11px] xl:text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80 transition-colors whitespace-nowrap`}
           >
             <Eye className="w-3.5 h-3.5 shrink-0" />
             <span>Details</span>

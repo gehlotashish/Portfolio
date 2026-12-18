@@ -27,12 +27,12 @@ export default function ExperienceSection({ experiences = [] }) {
         <div ref={timelineRef} className="max-w-4xl mx-auto relative">
           {/* Background track + Scroll-Driven Animated Timeline Spine */}
           <div
-            className="absolute left-5 sm:left-8 top-4 bottom-4 w-0.5 bg-indigo-100"
+            className="absolute left-3.5 sm:left-8 top-4 bottom-4 w-0.5 bg-indigo-100"
             aria-hidden="true"
           />
           <motion.div
             style={{ scaleY: spineScaleY }}
-            className="origin-top absolute left-5 sm:left-8 top-4 bottom-4 w-0.5 bg-gradient-to-b from-indigo-500 via-violet-500 to-sky-400"
+            className="origin-top absolute left-3.5 sm:left-8 top-4 bottom-4 w-0.5 bg-gradient-to-b from-indigo-500 via-violet-500 to-sky-400"
             aria-hidden="true"
           />
 
@@ -44,7 +44,7 @@ export default function ExperienceSection({ experiences = [] }) {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.55, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="relative pl-14 sm:pl-20"
+                className="relative pl-10 sm:pl-20"
               >
                 {/* Pulsing Timeline Dot */}
                 <motion.div
@@ -52,7 +52,7 @@ export default function ExperienceSection({ experiences = [] }) {
                   whileInView={{ scale: 1 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ type: 'spring', stiffness: 320, damping: 20, delay: idx * 0.1 }}
-                  className="absolute left-2 sm:left-5 top-6 w-7 h-7 rounded-full gradient-btn text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 ring-4 ring-[#F6F5FF]"
+                  className="absolute left-0.5 sm:left-5 top-5 sm:top-6 w-7 h-7 rounded-full gradient-btn text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 ring-4 ring-[#F6F5FF]"
                 >
                   <Briefcase className="w-3.5 h-3.5" />
                 </motion.div>
@@ -60,7 +60,7 @@ export default function ExperienceSection({ experiences = [] }) {
                 <motion.div
                   whileHover={{ y: -4 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-                  className="section-card-surface rounded-[26px] border border-indigo-100/80 p-6 sm:p-8 hover:shadow-card-hover hover:border-indigo-200 transition-all duration-300"
+                  className="section-card-surface rounded-[22px] sm:rounded-[26px] border border-indigo-100/80 p-4 sm:p-8 hover:shadow-card-hover hover:border-indigo-200 transition-all duration-300"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>

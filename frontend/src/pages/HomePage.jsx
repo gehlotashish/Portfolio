@@ -114,7 +114,7 @@ export default function HomePage() {
         initial={{ opacity: 0, y: 20, scale: 0.9 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ delay: 0.6, type: 'spring', stiffness: 280, damping: 22 }}
-        className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5"
+        className="fixed bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-2 sm:gap-2.5"
       >
         <motion.a
           whileHover={{ scale: 1.08, y: -2 }}
@@ -123,7 +123,7 @@ export default function HomePage() {
           onClick={!quickPhone ? scrollToContact : undefined}
           aria-label="Quick Call"
           title={quickPhone ? `Call ${quickPhone}` : 'Contact via form'}
-          className="group relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-xl shadow-emerald-600/30 ring-1 ring-white/25 flex items-center justify-center transition-colors"
+          className="group relative w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-xl shadow-emerald-600/30 ring-1 ring-white/25 flex items-center justify-center transition-colors"
         >
           <span className="pointer-events-none hidden sm:block absolute right-14 px-2.5 py-1 rounded-lg bg-[#0B1026]/90 text-white text-xs font-semibold whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shadow-md">
             Call Now
@@ -138,7 +138,7 @@ export default function HomePage() {
           onClick={!quickEmail ? scrollToContact : undefined}
           aria-label="Quick Email"
           title={quickEmail ? `Email ${quickEmail}` : 'Contact via form'}
-          className="group relative w-11 h-11 sm:w-12 sm:h-12 rounded-full gradient-btn text-white shadow-xl shadow-indigo-600/35 ring-1 ring-white/25 flex items-center justify-center"
+          className="group relative w-10 h-10 sm:w-12 sm:h-12 rounded-full gradient-btn text-white shadow-xl shadow-indigo-600/35 ring-1 ring-white/25 flex items-center justify-center"
         >
           <span className="pointer-events-none hidden sm:block absolute right-14 px-2.5 py-1 rounded-lg bg-[#0B1026]/90 text-white text-xs font-semibold whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shadow-md">
             Email Me

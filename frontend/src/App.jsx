@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
+import { ADMIN_BASE_PATH, ADMIN_LOGIN_PATH } from './utils/adminRoutes';
 
 const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
@@ -25,9 +26,9 @@ export default function App() {
           <Suspense fallback={<RouteLoader />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path={ADMIN_LOGIN_PATH} element={<AdminLoginPage />} />
               <Route
-                path="/admin"
+                path={ADMIN_BASE_PATH}
                 element={
                   <ProtectedRoute>
                     <AdminDashboardPage />

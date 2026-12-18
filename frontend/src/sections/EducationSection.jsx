@@ -23,7 +23,7 @@ export default function EducationSection({ educations = [], certifications = [] 
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="relative overflow-hidden section-card-surface rounded-[30px] p-6 sm:p-10"
+          className="relative overflow-hidden section-card-surface rounded-[24px] sm:rounded-[30px] p-4 sm:p-8 lg:p-10"
         >
           <motion.div
             initial={{ scaleX: 0 }}
@@ -44,9 +44,9 @@ export default function EducationSection({ educations = [], certifications = [] 
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.45, delay: idx * 0.08 }}
                   whileHover={{ y: -3, x: 2 }}
-                  className="relative pl-12 py-5 pr-5 rounded-2xl bg-gradient-to-br from-slate-50 to-indigo-50/40 border border-indigo-100/70 hover:border-indigo-200 hover:shadow-md transition-all"
+                  className="relative pl-11 py-4 pr-3.5 sm:pl-12 sm:py-5 sm:pr-5 rounded-2xl bg-gradient-to-br from-slate-50 to-indigo-50/40 border border-indigo-100/70 hover:border-indigo-200 hover:shadow-md transition-all"
                 >
-                  <div className="absolute left-4 top-6 w-7 h-7 rounded-xl gradient-btn text-white flex items-center justify-center shadow-sm">
+                  <div className="absolute left-3 sm:left-4 top-5 sm:top-6 w-6 h-6 sm:w-7 sm:h-7 rounded-xl gradient-btn text-white flex items-center justify-center shadow-sm">
                     <GraduationCap className="w-4 h-4" />
                   </div>
 
@@ -129,8 +129,8 @@ export default function EducationSection({ educations = [], certifications = [] 
                     whileHover={{ y: -3 }}
                     className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-slate-50/90 hover:bg-indigo-50/50 border border-indigo-100/70 hover:shadow-sm transition-colors"
                   >
-                    <div className="min-w-0">
-                      <p className="font-display font-bold text-sm text-[#131936] truncate">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-display font-bold text-sm text-[#131936] leading-snug line-clamp-2 sm:truncate">
                         {cert.title}
                       </p>
                       {cert.date && (

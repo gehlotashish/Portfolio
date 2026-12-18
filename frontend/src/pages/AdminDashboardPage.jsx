@@ -19,6 +19,7 @@ import {
 import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import { adminApi, portfolioApi } from '../services/api';
+import { ADMIN_LOGIN_PATH, useNoIndexMeta } from '../utils/adminRoutes';
 import { saveLivePortfolioCache } from '../utils/portfolioCache';
 import AdminOverviewTab from '../components/admin/AdminOverviewTab';
 import AdminProjectsTab from '../components/admin/AdminProjectsTab';
@@ -43,6 +44,7 @@ const TABS = [
 export default function AdminDashboardPage() {
   const { admin, logout } = useAuth();
   const navigate = useNavigate();
+  useNoIndexMeta();
 
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
@@ -110,7 +112,7 @@ export default function AdminDashboardPage() {
         setLoadError(msg);
         if (err?.response?.status === 401) {
           logout();
-          navigate('/admin/login', { replace: true });
+          navigate(ADMIN_LOGIN_PATH, { replace: true });
         }
       }
     } catch (err) {
@@ -128,7 +130,7 @@ export default function AdminDashboardPage() {
 
   const handleLogout = () => {
     logout();
-    navigate('/admin/login', { replace: true });
+    navigate(ADMIN_LOGIN_PATH, { replace: true });
   };
 
   return (
@@ -197,12 +199,12 @@ export default function AdminDashboardPage() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white border-b border-slate-200/80 px-6 py-4 flex items-center justify-between gap-4">
-          <div>
+        <header className="bg-white border-b border-slate-200/80 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
             <h2 className="font-display font-bold text-lg text-[#131936] capitalize">
               {activeTab}
             </h2>
-            <p className="text-xs text-slate-500">Signed in as {admin?.email}</p>
+            <p className="text-xs text-slate-500 truncate">Signed in as {admin?.email}</p>
           </div>
 
           <div className="flex items-center gap-2">
