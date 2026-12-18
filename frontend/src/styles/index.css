@@ -34,15 +34,33 @@
   background-clip: text;
 }
 
-.gradient-btn {
-  background: linear-gradient(95deg, #6366f1 0%, #8b5cf6 52%, #a855f7 100%);
-  background-size: 160% auto;
-  transition: background-position 0.35s ease, box-shadow 0.3s ease, transform 0.2s ease, filter 0.25s ease;
-}
+@layer components {
+  .gradient-btn {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(95deg, #6366f1 0%, #8b5cf6 52%, #a855f7 100%);
+    background-size: 160% auto;
+    transition: background-position 0.35s ease, box-shadow 0.3s ease, transform 0.2s ease, filter 0.25s ease;
+  }
 
-.gradient-btn:hover {
-  background-position: right center;
-  filter: brightness(1.06);
+  .gradient-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-125%) skewX(-18deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .gradient-btn:hover {
+    background-position: right center;
+    filter: brightness(1.06);
+  }
+
+  .gradient-btn:hover::after {
+    transform: translateX(125%) skewX(-18deg);
+  }
 }
 
 .hero-bg-mesh {
@@ -110,5 +128,8 @@
 @media (prefers-reduced-motion: reduce) {
   .gradient-text-hero {
     animation: none;
+  }
+  .gradient-btn::after {
+    display: none;
   }
 }

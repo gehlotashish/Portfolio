@@ -1,20 +1,41 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, ExternalLink, Github, Image as ImageIcon, Play, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Github,
+  Image as ImageIcon,
+  Loader2,
+  Play,
+  X,
+} from 'lucide-react';
 import { getYouTubeEmbedUrl, resolveMediaUrl } from '../utils/media';
 
-export default function ProjectModal({ project, initialMediaMode = 'details', onClose }) {
+export default function ProjectModal({
+  project,
+  initialMediaMode = 'details',
+  hasPrev = false,
+  hasNext = false,
+  onNavigate,
+  onClose,
+}) {
   const imageSrc = project ? resolveMediaUrl(project.imageUrl) : '';
   const videoSrc = project ? resolveMediaUrl(project.videoUrl) : '';
   const youTubeEmbedUrl = getYouTubeEmbedUrl(videoSrc);
   const [mediaMode, setMediaMode] = useState('image');
   const [videoError, setVideoError] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
 
   useEffect(() => {
     if (!project) return;
+    const nextMode =
+      initialMediaMode === 'video' && videoSrc ? 'video' : imageSrc ? 'image' : videoSrc ? 'video' : 'image';
     setVideoError(false);
-    setMediaMode(initialMediaMode === 'video' && videoSrc ? 'video' : imageSrc ? 'image' : videoSrc ? 'video' : 'image');
-  }, [project, initialMediaMode, imageSrc, videoSrc]);
+    setIsBuffering(nextMode === 'video' && !youTubeEmbedUrl);
+    setMediaMode(nextMode);
+  }, [project, initialMediaMode, imageSrc, videoSrc, youTubeEmbedUrl]);
 
   useEffect(() => {
     if (!project) return;
@@ -47,95 +68,167 @@ export default function ProjectModal({ project, initialMediaMode = 'details', on
             className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-[30px] shadow-2xl border border-indigo-200/70"
             onClick={(e) => e.stopPropagation()}
           >
-            <motion.button
-              whileHover={{ scale: 1.08, rotate: 90 }}
-              whileTap={{ scale: 0.92 }}
-              type="button"
-              onClick={onClose}
-              aria-label="Close project details"
-              className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md flex items-center justify-center transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </motion.button>
+            {!(imageSrc || videoSrc) && (
+              <motion.button
+                whileHover={{ scale: 1.08, rotate: 90 }}
+                whileTap={{ scale: 0.92 }}
+                type="button"
+                onClick={onClose}
+                aria-label="Close project details"
+                className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 shadow-sm flex items-center justify-center transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </motion.button>
+            )}
 
             {(imageSrc || videoSrc) && (
-              <div className="relative aspect-[16/9] bg-slate-950 overflow-hidden">
-                {videoSrc && mediaMode === 'video' ? (
-                  youTubeEmbedUrl ? (
-                    <iframe
-                      src={youTubeEmbedUrl}
-                      title={`${project.title} teaser video`}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="w-full h-full border-0"
-                    />
-                  ) : videoError ? (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-slate-300 gap-2 p-6 text-center">
-                      <Play className="w-9 h-9 text-amber-400" />
-                      <p className="text-sm font-medium">Unable to play teaser video in this browser.</p>
-                      <a
-                        href={videoSrc}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs font-semibold text-indigo-300 underline hover:text-indigo-200"
-                      >
-                        Open video directly
-                      </a>
-                    </div>
-                  ) : (
-                    <video
-                      key={videoSrc}
-                      src={videoSrc}
-                      poster={imageSrc || undefined}
-                      controls
-                      autoPlay
-                      playsInline
-                      preload="metadata"
-                      onError={() => setVideoError(true)}
-                      className="w-full h-full object-contain bg-slate-950"
-                    />
-                  )
-                ) : (
-                  imageSrc && (
-                    <img
-                      src={imageSrc}
-                      alt={`${project.title} preview`}
-                      className="w-full h-full object-cover"
-                    />
-                  )
-                )}
-
-                {videoSrc && imageSrc && (
-                  <div className="absolute top-4 left-4 z-10 inline-flex items-center gap-1 p-1 rounded-full bg-[#070B1E]/80 backdrop-blur-md border border-white/15 shadow-lg">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setVideoError(false);
-                        setMediaMode('video');
-                      }}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                        mediaMode === 'video'
-                          ? 'bg-amber-400 text-slate-950 shadow-sm'
-                          : 'text-white/85 hover:text-white'
-                      }`}
-                    >
-                      <Play className="w-3 h-3 fill-current" />
-                      <span>Teaser Video</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMediaMode('image')}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                        mediaMode === 'image'
-                          ? 'bg-white text-slate-950 shadow-sm'
-                          : 'text-white/85 hover:text-white'
-                      }`}
-                    >
-                      <ImageIcon className="w-3 h-3" />
-                      <span>Screenshot</span>
-                    </button>
+              <div>
+                {/* Dedicated unobstructed media bar above the frame */}
+                <div className="bg-[#0B1026] border-b border-white/10 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {videoSrc && imageSrc ? (
+                      <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white/10 border border-white/10">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setVideoError(false);
+                            setIsBuffering(!youTubeEmbedUrl);
+                            setMediaMode('video');
+                          }}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                            mediaMode === 'video'
+                              ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-sm'
+                              : 'text-white/80 hover:text-white'
+                          }`}
+                        >
+                          <Play className="w-3 h-3 fill-current" />
+                          <span>Teaser Video</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsBuffering(false);
+                            setMediaMode('image');
+                          }}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                            mediaMode === 'image'
+                              ? 'bg-white text-slate-950 shadow-sm'
+                              : 'text-white/80 hover:text-white'
+                          }`}
+                        >
+                          <ImageIcon className="w-3 h-3" />
+                          <span>Screenshot</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-indigo-100 truncate">
+                        {videoSrc ? <Play className="w-3 h-3 fill-current" /> : <ImageIcon className="w-3 h-3" />}
+                        <span className="truncate">{project.title}</span>
+                      </span>
+                    )}
                   </div>
-                )}
+
+                  <div className="flex items-center gap-1.5 ml-auto">
+                    {onNavigate && (hasPrev || hasNext) && (
+                      <div className="inline-flex items-center gap-1 mr-1">
+                        <button
+                          type="button"
+                          disabled={!hasPrev}
+                          onClick={() => onNavigate(-1)}
+                          aria-label="Previous project"
+                          className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white flex items-center justify-center transition-colors"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!hasNext}
+                          onClick={() => onNavigate(1)}
+                          aria-label="Next project"
+                          className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white flex items-center justify-center transition-colors"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+
+                    <motion.button
+                      whileHover={{ scale: 1.08, rotate: 90 }}
+                      whileTap={{ scale: 0.92 }}
+                      type="button"
+                      onClick={onClose}
+                      aria-label="Close project details"
+                      className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </motion.button>
+                  </div>
+                </div>
+
+                <div className="relative aspect-[16/9] bg-slate-950 overflow-hidden">
+                  {videoSrc && mediaMode === 'video' ? (
+                    youTubeEmbedUrl ? (
+                      <iframe
+                        src={youTubeEmbedUrl}
+                        title={`${project.title} teaser video`}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="w-full h-full border-0"
+                      />
+                    ) : videoError ? (
+                      <div className="w-full h-full flex flex-col items-center justify-center text-slate-300 gap-2 p-6 text-center">
+                        <Play className="w-9 h-9 text-indigo-400" />
+                        <p className="text-sm font-medium">Unable to play teaser video in this browser.</p>
+                        <a
+                          href={videoSrc}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-semibold text-indigo-300 underline hover:text-indigo-200"
+                        >
+                          Open video directly
+                        </a>
+                      </div>
+                    ) : (
+                      <>
+                        <video
+                          key={videoSrc}
+                          src={videoSrc}
+                          poster={imageSrc || undefined}
+                          controls
+                          autoPlay
+                          playsInline
+                          preload="auto"
+                          onLoadStart={() => setIsBuffering(true)}
+                          onWaiting={() => setIsBuffering(true)}
+                          onLoadedData={() => setIsBuffering(false)}
+                          onCanPlay={() => setIsBuffering(false)}
+                          onPlaying={() => setIsBuffering(false)}
+                          onError={() => {
+                            setIsBuffering(false);
+                            setVideoError(true);
+                          }}
+                          className="w-full h-full object-contain bg-slate-950"
+                        />
+                        {isBuffering && (
+                          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/35">
+                            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#0B1026]/85 text-indigo-100 text-xs font-semibold border border-white/15 shadow-lg">
+                              <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
+                              <span>Loading teaser...</span>
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )
+                  ) : (
+                    imageSrc && (
+                      <img
+                        src={imageSrc}
+                        alt={`${project.title} preview`}
+                        className="w-full h-full object-cover"
+                      />
+                    )
+                  )}
+                </div>
               </div>
             )}
 

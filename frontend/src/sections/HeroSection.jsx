@@ -1,6 +1,21 @@
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import { ArrowDown, ArrowRight, Code2, Cpu, Download, Github, Layers, Linkedin, Mail, Sparkles } from 'lucide-react';
 import { portfolioApi } from '../services/api';
+
+const HERO_ROLES = [
+  'Full Stack • MERN Developer',
+  'React & Node.js Engineer',
+  'AI-Integrated App Builder',
+];
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -29,6 +44,39 @@ const HERO_PILLARS = [
 ];
 
 export default function HeroSection({ config }) {
+  const heroRef = useRef(null);
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [spotlightActive, setSpotlightActive] = useState(false);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 180, damping: 28 });
+  const smoothY = useSpring(mouseY, { stiffness: 180, damping: 28 });
+  const spotlightBg = useMotionTemplate`radial-gradient(520px circle at ${smoothX}px ${smoothY}px, rgba(99, 102, 241, 0.17), rgba(56, 189, 248, 0.08) 42%, transparent 72%)`;
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const gridParallaxY = useTransform(scrollYProgress, [0, 1], [0, 68]);
+  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, 26]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % HERO_ROLES.length);
+    }, 3200);
+    return () => clearInterval(timer);
+  }, []);
+
+  const handleHeroMouseMove = (e) => {
+    if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) return;
+    const rect = heroRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    mouseX.set(e.clientX - rect.left);
+    mouseY.set(e.clientY - rect.top);
+    if (!spotlightActive) setSpotlightActive(true);
+  };
+
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -41,11 +89,27 @@ export default function HeroSection({ config }) {
 
   return (
     <section
+      ref={heroRef}
       id="home"
+      onMouseMove={handleHeroMouseMove}
+      onMouseLeave={() => setSpotlightActive(false)}
       className="relative hero-bg-mesh text-white overflow-hidden pt-12 pb-28 sm:pt-16 sm:pb-36"
     >
-      {/* Architectural Grid Texture */}
-      <div className="pointer-events-none absolute inset-0 hero-grid-pattern opacity-80" aria-hidden="true" />
+      {/* Architectural Grid Texture with subtle scroll parallax */}
+      <motion.div
+        style={{ y: gridParallaxY }}
+        className="pointer-events-none absolute inset-0 hero-grid-pattern opacity-80"
+        aria-hidden="true"
+      />
+
+      {/* Interactive Desktop Cursor Spotlight */}
+      <motion.div
+        style={{ background: spotlightBg }}
+        animate={{ opacity: spotlightActive ? 1 : 0 }}
+        transition={{ duration: 0.3 }}
+        className="pointer-events-none absolute inset-0 hidden lg:block"
+        aria-hidden="true"
+      />
 
       {/* Animated Ambient Mesh Glows */}
       <motion.div
@@ -82,9 +146,20 @@ export default function HeroSection({ config }) {
                 </span>
                 <span>Open to Opportunities</span>
               </div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-medium text-indigo-200 shadow-sm">
-                <Sparkles className="w-3.5 h-3.5 text-sky-400" />
-                <span>Full Stack • MERN Developer</span>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-medium text-indigo-200 shadow-sm min-w-[215px]">
+                <Sparkles className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={HERO_ROLES[roleIndex]}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.28, ease: 'easeOut' }}
+                    className="inline-block truncate"
+                  >
+                    {HERO_ROLES[roleIndex]}
+                  </motion.span>
+                </AnimatePresence>
               </div>
             </motion.div>
 
@@ -211,6 +286,7 @@ export default function HeroSection({ config }) {
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+            style={{ y: portraitParallaxY }}
             className="lg:col-span-6 flex justify-center lg:justify-end"
           >
             <div className="w-full max-w-[420px]">

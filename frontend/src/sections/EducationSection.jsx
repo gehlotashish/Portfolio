@@ -1,8 +1,14 @@
 import { motion } from 'framer-motion';
-import { Award, Building2, Calendar, GraduationCap, Landmark } from 'lucide-react';
+import { Award, Building2, Calendar, ExternalLink, GraduationCap, Landmark, ShieldCheck } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 
-export default function EducationSection({ educations = [] }) {
+const formatScore = (score) => {
+  const trimmed = String(score || '').trim();
+  if (!trimmed) return '';
+  return /^\d+(\.\d+)?$/.test(trimmed) ? `CGPA: ${trimmed}` : trimmed;
+};
+
+export default function EducationSection({ educations = [], certifications = [] }) {
   return (
     <section id="education" className="py-12 sm:py-16 bg-[#F6F5FF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -19,8 +25,12 @@ export default function EducationSection({ educations = [] }) {
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="relative overflow-hidden section-card-surface rounded-[30px] p-6 sm:p-10"
         >
-          <div
-            className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400"
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="origin-left pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400"
             aria-hidden="true"
           />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -67,7 +77,7 @@ export default function EducationSection({ educations = [] }) {
                       {edu.score && (
                         <span className="inline-flex items-center gap-1.5">
                           <Award className="w-4 h-4 text-emerald-500" />
-                          <span>{edu.score}</span>
+                          <span>{formatScore(edu.score)}</span>
                         </span>
                       )}
                     </div>
@@ -99,6 +109,50 @@ export default function EducationSection({ educations = [] }) {
               </motion.div>
             </div>
           </div>
+
+          {certifications.length > 0 && (
+            <div className="mt-8 pt-7 border-t border-indigo-100/80">
+              <div className="flex items-center gap-2 mb-4">
+                <ShieldCheck className="w-4 h-4 text-indigo-600" />
+                <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-600">
+                  Verified Certifications
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {certifications.map((cert, cIdx) => (
+                  <motion.div
+                    key={cert.title}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.4, delay: cIdx * 0.08 }}
+                    whileHover={{ y: -3 }}
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-slate-50/90 hover:bg-indigo-50/50 border border-indigo-100/70 hover:shadow-sm transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-display font-bold text-sm text-[#131936] truncate">
+                        {cert.title}
+                      </p>
+                      {cert.date && (
+                        <p className="text-xs text-slate-500 mt-0.5">Issued {cert.date}</p>
+                      )}
+                    </div>
+                    {cert.url && (
+                      <a
+                        href={cert.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 bg-white hover:bg-indigo-50 border border-indigo-200/80 shadow-sm transition-colors"
+                      >
+                        <span>Verify</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          )}
         </motion.div>
       </div>
     </section>

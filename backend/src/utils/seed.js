@@ -52,6 +52,7 @@ const initialProjects = [
       'Transaction Management',
     ],
     imageUrl: '/images/project-vyapardesk.jpg',
+    videoUrl: '/videos/vyapardesk-teaser.mp4',
     liveUrl: 'https://vyapardesk-frontend.vercel.app/',
     githubUrl: '',
     featured: true,
@@ -74,6 +75,7 @@ const initialProjects = [
       'Admin Dashboard',
     ],
     imageUrl: '/images/project-portfolio.jpg',
+    videoUrl: '/videos/shoekart-teaser.mp4',
     liveUrl: 'https://shoecart-ten.vercel.app/',
     githubUrl: '',
     featured: true,
@@ -133,11 +135,18 @@ export const seedDatabaseIfEmpty = async () => {
     await Project.insertMany(initialProjects);
     console.log('Seeded initial featured projects (FarmWise, VyaparDesk, Personal Portfolio)');
   } else {
-    // Backfill FarmWise teaser video URL only when the field has never been set
-    await Project.updateMany(
-      { title: /^farmwise$/i, videoUrl: { $exists: false } },
-      { $set: { videoUrl: '/videos/farmwise-teaser.mp4' } }
-    );
+    // Backfill default teaser video URLs only when the field has never been set
+    const teaserBackfills = [
+      { title: /^farm\s*wise$/i, videoUrl: '/videos/farmwise-teaser.mp4' },
+      { title: /^vyapar\s*desk$/i, videoUrl: '/videos/vyapardesk-teaser.mp4' },
+      { title: /^shoe\s*[kc]art$/i, videoUrl: '/videos/shoekart-teaser.mp4' },
+    ];
+    for (const item of teaserBackfills) {
+      await Project.updateMany(
+        { title: item.title, videoUrl: { $exists: false } },
+        { $set: { videoUrl: item.videoUrl } }
+      );
+    }
   }
 
   if ((await Skill.countDocuments()) === 0) {

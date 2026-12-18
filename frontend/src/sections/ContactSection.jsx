@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
+  Copy,
   Github,
   Linkedin,
   Loader2,
@@ -27,6 +29,18 @@ export default function ContactSection({ config }) {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: '', message: '' });
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
+    if (!config?.email) return;
+    try {
+      await navigator.clipboard?.writeText(config.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      // Clipboard blocked in restricted context
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -92,8 +106,12 @@ export default function ContactSection({ config }) {
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="relative section-card-surface rounded-[32px] overflow-hidden p-6 sm:p-10 lg:p-12"
         >
-          <div
-            className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400"
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="origin-left pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400"
             aria-hidden="true"
           />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -115,16 +133,38 @@ export default function ContactSection({ config }) {
 
               <div className="space-y-2.5 pt-1">
                 {config?.email && (
-                  <motion.a
+                  <motion.div
                     whileHover={{ x: 4 }}
-                    href={`mailto:${config.email}`}
-                    className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50/80 hover:bg-indigo-50/60 border border-slate-100 hover:border-indigo-200/70 text-sm text-slate-700 hover:text-indigo-600 transition-colors"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50/80 hover:bg-indigo-50/60 border border-slate-100 hover:border-indigo-200/70 text-sm text-slate-700 transition-colors"
                   >
-                    <span className="w-9 h-9 rounded-xl bg-white text-indigo-600 border border-indigo-100 shadow-sm flex items-center justify-center shrink-0">
-                      <Mail className="w-4 h-4" />
-                    </span>
-                    <span className="break-all font-medium">{config.email}</span>
-                  </motion.a>
+                    <a
+                      href={`mailto:${config.email}`}
+                      className="flex items-center gap-3 min-w-0 hover:text-indigo-600 transition-colors"
+                    >
+                      <span className="w-9 h-9 rounded-xl bg-white text-indigo-600 border border-indigo-100 shadow-sm flex items-center justify-center shrink-0">
+                        <Mail className="w-4 h-4" />
+                      </span>
+                      <span className="break-all font-medium">{config.email}</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      aria-label="Copy contact email"
+                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200/80 shadow-sm transition-colors"
+                    >
+                      {copiedEmail ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="text-emerald-700">Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </motion.div>
                 )}
 
                 {config?.phone && (

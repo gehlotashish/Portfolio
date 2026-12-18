@@ -14,6 +14,24 @@ export default function ProjectsSection({ projects = [] }) {
   const displayProjects = showAll ? projects : defaultFeatured;
   const hasMoreProjects = projects.length > 3;
 
+  const activeIndex = modalState.project
+    ? displayProjects.findIndex(
+        (p) =>
+          (p._id && modalState.project._id && p._id === modalState.project._id) ||
+          p.title === modalState.project.title
+      )
+    : -1;
+
+  const handleNavigateModal = (delta) => {
+    if (activeIndex < 0) return;
+    const nextProject = displayProjects[activeIndex + delta];
+    if (!nextProject) return;
+    setModalState((prev) => ({
+      project: nextProject,
+      mode: prev.mode === 'video' && nextProject.videoUrl ? 'video' : 'details',
+    }));
+  };
+
   return (
     <section id="projects" className="py-12 sm:py-16 bg-[#F6F5FF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -54,6 +72,9 @@ export default function ProjectsSection({ projects = [] }) {
       <ProjectModal
         project={modalState.project}
         initialMediaMode={modalState.mode}
+        hasPrev={activeIndex > 0}
+        hasNext={activeIndex >= 0 && activeIndex < displayProjects.length - 1}
+        onNavigate={handleNavigateModal}
         onClose={() => setModalState({ project: null, mode: 'details' })}
       />
     </section>

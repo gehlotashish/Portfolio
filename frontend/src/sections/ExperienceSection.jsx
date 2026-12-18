@@ -1,8 +1,20 @@
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import { Briefcase, Calendar, CheckCircle2, MapPin } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 
 export default function ExperienceSection({ experiences = [] }) {
+  const timelineRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 82%', 'end 58%'],
+  });
+  const spineScaleY = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 24,
+    restDelta: 0.001,
+  });
+
   return (
     <section id="experience" className="py-12 sm:py-16 bg-[#F6F5FF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -12,14 +24,15 @@ export default function ExperienceSection({ experiences = [] }) {
           subtitle="Hands-on industry experience building responsive web interfaces and improving frontend user journeys."
         />
 
-        <div className="max-w-4xl mx-auto relative">
-          {/* Animated Vertical Timeline Spine */}
+        <div ref={timelineRef} className="max-w-4xl mx-auto relative">
+          {/* Background track + Scroll-Driven Animated Timeline Spine */}
+          <div
+            className="absolute left-5 sm:left-8 top-4 bottom-4 w-0.5 bg-indigo-100"
+            aria-hidden="true"
+          />
           <motion.div
-            initial={{ scaleY: 0 }}
-            whileInView={{ scaleY: 1 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.7, ease: 'easeOut' }}
-            className="origin-top absolute left-5 sm:left-8 top-4 bottom-4 w-0.5 bg-gradient-to-b from-indigo-500 via-violet-400 to-indigo-200"
+            style={{ scaleY: spineScaleY }}
+            className="origin-top absolute left-5 sm:left-8 top-4 bottom-4 w-0.5 bg-gradient-to-b from-indigo-500 via-violet-500 to-sky-400"
             aria-hidden="true"
           />
 

@@ -26,9 +26,13 @@ export default function SectionHeader({ badge, title, subtitle, align = 'center'
       <h2 className="font-display text-3xl sm:text-[2.45rem] font-bold text-[#131936] tracking-tight leading-tight">
         {title}
       </h2>
-      <div
+      <motion.div
+        initial={{ scaleX: 0, opacity: 0 }}
+        whileInView={{ scaleX: 1, opacity: 1 }}
+        viewport={{ once: true, amount: 0.4 }}
+        transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
         className={`mt-3.5 h-1 w-16 rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400 ${
-          isCenter ? 'mx-auto' : ''
+          isCenter ? 'mx-auto origin-center' : 'origin-left'
         }`}
       />
       {subtitle && <p className="mt-4 text-slate-600 text-base leading-relaxed">{subtitle}</p>}

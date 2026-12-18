@@ -303,17 +303,51 @@ test.describe.serial('Portfolio Admin Panel Deep E2E Verification', () => {
     // Public portfolio reflects updated profile settings + lazy FarmWise teaser video
     await page.goto('/');
     await expect(page.getByText('Bhopal, MP, India').first()).toBeVisible();
+    await expect(page.getByText('CGPA: 7.0')).toBeVisible();
+    await expect(page.getByText('Verified Certifications')).toBeVisible();
+    await expect(page.getByText('Frontend Developer (React) Certification - HackerRank')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy email address' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy contact email' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Quick Call' })).toHaveAttribute('href', /^tel:/);
+    await expect(page.getByRole('link', { name: 'Quick Email' })).toHaveAttribute('href', /^mailto:/);
     await expect(page.locator('video')).toHaveCount(0);
 
     const farmwiseCard = page.locator('article').filter({ hasText: 'FARMWISE' }).first();
     await expect(farmwiseCard.getByRole('link', { name: 'Live Demo' })).toBeVisible();
+    await expect(farmwiseCard.getByRole('button', { name: 'Play FARMWISE teaser video' })).toBeVisible();
     await farmwiseCard.getByRole('button', { name: 'Watch Teaser' }).click();
 
     const teaserVideo = page.getByRole('dialog').locator('video');
     await expect(teaserVideo).toBeVisible();
     await expect(teaserVideo).toHaveAttribute('src', '/videos/farmwise-teaser.mp4');
+
+    // Step through FarmWise -> VyaparDesk -> ShoeKart teasers inside the modal
+    await page.getByRole('dialog').getByRole('button', { name: 'Next project' }).click();
+    await expect(page.getByRole('dialog').locator('video')).toHaveAttribute(
+      'src',
+      '/videos/vyapardesk-teaser.mp4'
+    );
+    await page.getByRole('dialog').getByRole('button', { name: 'Next project' }).click();
+    await expect(page.getByRole('dialog').locator('video')).toHaveAttribute(
+      'src',
+      '/videos/shoekart-teaser.mp4'
+    );
+
     await page.getByRole('dialog').getByRole('button', { name: 'Screenshot' }).click();
     await expect(page.getByRole('dialog').locator('img')).toBeVisible();
+    await page.getByRole('button', { name: 'Close project details' }).click();
+
+    // Verify thumbnail Play badge also launches teaser directly
+    await page
+      .locator('article')
+      .filter({ hasText: 'VYAPARDESK' })
+      .first()
+      .getByRole('button', { name: 'Play VYAPARDESK teaser video' })
+      .click();
+    await expect(page.getByRole('dialog').locator('video')).toHaveAttribute(
+      'src',
+      '/videos/vyapardesk-teaser.mp4'
+    );
     await page.getByRole('button', { name: 'Close project details' }).click();
 
     // Preview generated ATS CV inline + restore auto-generated CV and logout
