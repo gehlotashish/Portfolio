@@ -122,8 +122,15 @@ const parseLines = (value = '') =>
 
 const getResumeCertifications = (config = {}) => {
   const custom = parseLines(config.resumeCertificationsText).map((line) => {
-    const [title, date = '', url = ''] = line.split('|').map((part) => part.trim());
-    return { title: cleanSentence(title), date, url };
+    const parts = line.split('|').map((part) => part.trim());
+    const title = cleanSentence(parts[0] || '');
+    let date = parts[1] || '';
+    let url = parts[2] || '';
+    if (!url && /^https?:\/\//i.test(date)) {
+      url = date;
+      date = '';
+    }
+    return { title, date, url };
   });
   return custom.length ? custom : CERTIFICATIONS;
 };
@@ -195,8 +202,9 @@ const normalizeTechList = (items = []) => {
 
   items.forEach((raw) => {
     let cleaned = cleanSentence(raw);
-    if (!cleaned || /^(stripe|razorpay)$/i.test(cleaned)) return;
+    if (!cleaned || /^(stripe|razorpay|online\s*payment(\s*api)?)$/i.test(cleaned)) return;
     if (/^javascript$/i.test(cleaned)) cleaned = 'JavaScript (ES6+)';
+    if (/^jwt\s*authentication$/i.test(cleaned)) cleaned = 'JWT';
     const key = cleaned.toLowerCase();
     if (!seen.has(key)) {
       seen.add(key);
@@ -221,9 +229,11 @@ const enrichProjectForResume = (proj = {}) => {
   }
 
   const rawDesc = String(proj.description || '').trim();
-  const isPassiveDefaultDesc =
+  const isDefaultOrVerboseDesc =
     !rawDesc ||
+    rawDesc.length > 260 ||
     /^a\s+(smart|business|modern)\s+/i.test(rawDesc) ||
+    /^shoekart\s+is\s+a\s+modern/i.test(rawDesc) ||
     /^developed\s+a\s+responsive\s+e-commerce\s+website\s+with\s+product\s+listings/i.test(rawDesc);
 
   const mergedTech = normalizeTechList([...(proj.technologies || []), ...preset.technologies]);
@@ -234,8 +244,8 @@ const enrichProjectForResume = (proj = {}) => {
     category: preset.category,
     liveUrl: proj.liveUrl || preset.liveUrl,
     technologies: mergedTech,
-    description: isPassiveDefaultDesc ? preset.description : cleanSentence(rawDesc),
-    features: isPassiveDefaultDesc
+    description: isDefaultOrVerboseDesc ? preset.description : cleanSentence(rawDesc),
+    features: isDefaultOrVerboseDesc
       ? preset.features
       : (proj.features || []).map(cleanSentence).filter(Boolean),
   };
@@ -394,21 +404,21 @@ const drawCenteredContactRow = (doc, items, y, pageWidth) => {
   });
 };
 
-const drawSectionHeader = (doc, title, contentWidth) => {
-  doc.moveDown(0.5);
+const drawSectionHeader = (doc, title, contentWidth, scale = 1) => {
+  doc.moveDown(0.45 * scale);
   doc
     .fillColor(COLORS.accent)
     .font('Helvetica-Bold')
-    .fontSize(10.8)
+    .fontSize(10.6 * scale)
     .text(title.toUpperCase(), PAGE_MARGIN_X, doc.y, { characterSpacing: 0.5 });
-  const lineY = doc.y + 1.8;
+  const lineY = doc.y + 1.6 * scale;
   doc
     .moveTo(PAGE_MARGIN_X, lineY)
     .lineTo(PAGE_MARGIN_X + contentWidth, lineY)
     .strokeColor(COLORS.rule)
     .lineWidth(0.85)
     .stroke();
-  doc.y = lineY + 6.5;
+  doc.y = lineY + 5.8 * scale;
 };
 
 const drawSplitRow = (doc, leftText, rightText, contentWidth, options = {}) => {
@@ -475,13 +485,16 @@ const drawBullet = (doc, text, contentWidth, options = {}) => {
     });
 };
 
-export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educations }) =>
+const renderCvDocument = ({ config, projects, skills, experiences, educations }, scale = 1) =>
   new Promise((resolve, reject) => {
+    const marginTop = Math.round(PAGE_MARGIN_TOP * Math.max(0.75, scale));
+    const marginBottom = Math.round(PAGE_MARGIN_BOTTOM * Math.max(0.7, scale));
     const doc = new PDFDocument({
       size: 'A4',
+      bufferPages: true,
       margins: {
-        top: PAGE_MARGIN_TOP,
-        bottom: PAGE_MARGIN_BOTTOM,
+        top: marginTop,
+        bottom: marginBottom,
         left: PAGE_MARGIN_X,
         right: PAGE_MARGIN_X,
       },
@@ -493,17 +506,19 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
     });
 
     const chunks = [];
+    let pageCount = 1;
     doc.on('data', (chunk) => chunks.push(chunk));
-    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('end', () => resolve({ buffer: Buffer.concat(chunks), pageCount }));
     doc.on('error', reject);
 
     try {
       const pageWidth = doc.page.width;
       const contentWidth = pageWidth - PAGE_MARGIN_X * 2;
+      const bodyScale = Math.max(0.86, scale);
 
       // Subtle executive header card tint
-      const headerTop = PAGE_MARGIN_TOP - 6;
-      const headerHeight = 80;
+      const headerTop = marginTop - 6;
+      const headerHeight = 78;
       doc
         .roundedRect(PAGE_MARGIN_X, headerTop, contentWidth, headerHeight, 6)
         .fillAndStroke(COLORS.headerBg, COLORS.headerBorder);
@@ -511,8 +526,8 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
       doc
         .fillColor(COLORS.heading)
         .font('Helvetica-Bold')
-        .fontSize(21.5)
-        .text('ASHISH GEHLOT', PAGE_MARGIN_X, headerTop + 10, {
+        .fontSize(21)
+        .text('ASHISH GEHLOT', PAGE_MARGIN_X, headerTop + 9, {
           width: contentWidth,
           align: 'center',
         });
@@ -520,8 +535,8 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
       doc
         .fillColor(COLORS.accent)
         .font('Helvetica-Bold')
-        .fontSize(10.6)
-        .text('Full Stack Developer | MERN Stack Developer', PAGE_MARGIN_X, headerTop + 34, {
+        .fontSize(10.5)
+        .text('Full Stack Developer | MERN Stack Developer', PAGE_MARGIN_X, headerTop + 33, {
           width: contentWidth,
           align: 'center',
         });
@@ -543,7 +558,7 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
           { type: 'mail', label: contactEmail, url: `mailto:${contactEmail}` },
           { type: 'location', label: contactLocation },
         ],
-        headerTop + 50,
+        headerTop + 49,
         pageWidth
       );
 
@@ -554,75 +569,79 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
           { type: 'github', label: formatLinkDisplay(githubHref), url: githubHref },
           { type: 'linkedin', label: formatLinkDisplay(linkedinHref), url: linkedinHref },
         ],
-        headerTop + 63,
+        headerTop + 62,
         pageWidth
       );
 
-      const headerRuleY = headerTop + headerHeight + 4;
+      const headerRuleY = headerTop + headerHeight + 3;
       doc
         .moveTo(PAGE_MARGIN_X, headerRuleY)
         .lineTo(PAGE_MARGIN_X + contentWidth, headerRuleY)
         .strokeColor(COLORS.accent)
         .lineWidth(1.25)
         .stroke();
-      doc.y = headerRuleY + 6;
+      doc.y = headerRuleY + 4 * scale;
 
       // 1. Summary
-      drawSectionHeader(doc, 'Summary', contentWidth);
+      drawSectionHeader(doc, 'Summary', contentWidth, scale);
       doc
         .fillColor(COLORS.body)
         .font('Helvetica')
-        .fontSize(9.35)
+        .fontSize(9.25 * bodyScale)
         .text(cleanSentence(config?.resumeSummary) || SUMMARY, PAGE_MARGIN_X, doc.y, {
           width: contentWidth,
-          lineGap: 1.7,
+          lineGap: 1.5 * scale,
         });
 
       // 2. Skills (no standalone Soft Skills block, no Stripe/Razorpay)
       const skillRows = groupSkillsForResume(skills);
       if (skillRows.length > 0) {
-        drawSectionHeader(doc, 'Skills', contentWidth);
+        drawSectionHeader(doc, 'Skills', contentWidth, scale);
         skillRows.forEach((row) => {
           doc
             .fillColor(COLORS.heading)
             .font('Helvetica-Bold')
-            .fontSize(9.2)
+            .fontSize(9.1 * bodyScale)
             .text(`${row.label}: `, PAGE_MARGIN_X + 4, doc.y, {
               width: contentWidth - 4,
               continued: true,
             })
             .fillColor(COLORS.body)
             .font('Helvetica')
-            .text(row.items.join(', '), { lineGap: 1.6 });
-          doc.moveDown(0.16);
+            .text(row.items.join(', '), { lineGap: 1.45 * scale });
+          doc.moveDown(0.14 * scale);
         });
       }
 
       // 3. Experience
       if (experiences?.length > 0) {
-        drawSectionHeader(doc, 'Experience', contentWidth);
+        drawSectionHeader(doc, 'Experience', contentWidth, scale);
         experiences.slice(0, 2).forEach((exp) => {
           const roleLine = `${exp.position} - ${exp.company}`;
           drawSplitRow(doc, roleLine, exp.duration || '', contentWidth, {
             indent: 4,
-            leftSize: 9.6,
-            rightSize: 8.8,
+            leftSize: 9.45 * bodyScale,
+            rightSize: 8.7 * bodyScale,
           });
 
           if (exp.location) {
             doc
               .fillColor(COLORS.muted)
               .font('Helvetica-Oblique')
-              .fontSize(8.6)
-              .text(exp.location, PAGE_MARGIN_X + 4, doc.y + 0.6);
+              .fontSize(8.5 * bodyScale)
+              .text(exp.location, PAGE_MARGIN_X + 4, doc.y + 0.5);
           }
 
-          doc.moveDown(0.18);
+          doc.moveDown(0.14 * scale);
           resolveExperienceBullets(exp).forEach((item) => {
-            drawBullet(doc, item, contentWidth, { indent: 10, fontSize: 9.1 });
-            doc.moveDown(0.12);
+            drawBullet(doc, item, contentWidth, {
+              indent: 10,
+              fontSize: 9.0 * bodyScale,
+              lineGap: 1.4 * scale,
+            });
+            doc.moveDown(0.1 * scale);
           });
-          doc.moveDown(0.18);
+          doc.moveDown(0.14 * scale);
         });
       }
 
@@ -631,15 +650,15 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
         enrichProjectForResume
       );
       if (activeProjects.length > 0) {
-        drawSectionHeader(doc, 'Projects', contentWidth);
+        drawSectionHeader(doc, 'Projects', contentWidth, scale);
         activeProjects.forEach((proj) => {
           const titleLine = proj.category ? `${proj.title} - ${proj.category}` : proj.title;
           const liveDisplay = proj.liveUrl ? 'Live Demo' : '';
 
           drawSplitRow(doc, titleLine, liveDisplay, contentWidth, {
             indent: 4,
-            leftSize: 9.5,
-            rightSize: 8.7,
+            leftSize: 9.35 * bodyScale,
+            rightSize: 8.6 * bodyScale,
             rightFont: 'Helvetica-Bold',
             rightLink: proj.liveUrl || '',
           });
@@ -648,45 +667,47 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
             doc
               .fillColor(COLORS.accent)
               .font('Helvetica-Bold')
-              .fontSize(8.7)
-              .text(`Tech Stack: ${proj.technologies.join(', ')}`, PAGE_MARGIN_X + 10, doc.y + 0.6, {
+              .fontSize(8.6 * bodyScale)
+              .text(`Tech Stack: ${proj.technologies.join(', ')}`, PAGE_MARGIN_X + 10, doc.y + 0.5, {
                 width: contentWidth - 10,
               });
-            doc.moveDown(0.08);
+            doc.moveDown(0.06 * scale);
           }
 
           if (proj.description) {
             drawBullet(doc, proj.description, contentWidth, {
               indent: 10,
-              fontSize: 9.0,
+              fontSize: 8.9 * bodyScale,
+              lineGap: 1.4 * scale,
             });
-            doc.moveDown(0.08);
+            doc.moveDown(0.06 * scale);
           }
           if (proj.features?.length > 0) {
             const featureLine =
               proj.features.length === 1
                 ? proj.features[0]
-                : `Key Features: ${proj.features.slice(0, 6).join(', ')}.`;
+                : `Key Features: ${proj.features.slice(0, 5).join(', ')}.`;
             drawBullet(doc, cleanSentence(featureLine), contentWidth, {
               indent: 10,
-              fontSize: 9.0,
+              fontSize: 8.9 * bodyScale,
+              lineGap: 1.4 * scale,
             });
           }
-          doc.moveDown(0.28);
+          doc.moveDown(0.22 * scale);
         });
       }
 
       // 5. Education (ensures B.Tech CGPA 7.0, Class XII, Class X are complete)
       const sortedEducations = mergeEducationsForResume(educations);
       if (sortedEducations.length > 0) {
-        drawSectionHeader(doc, 'Education', contentWidth);
+        drawSectionHeader(doc, 'Education', contentWidth, scale);
         sortedEducations.forEach((edu) => {
           const degreeTitle = edu.university ? `${edu.degree} (${edu.university})` : edu.degree;
           const yearLabel = edu.duration || edu.passingYear || '';
           drawSplitRow(doc, degreeTitle, yearLabel, contentWidth, {
             indent: 4,
-            leftSize: 9.4,
-            rightSize: 8.8,
+            leftSize: 9.25 * bodyScale,
+            rightSize: 8.7 * bodyScale,
           });
 
           const subParts = [edu.institution, formatScoreLabel(edu.score)].filter(Boolean);
@@ -694,34 +715,38 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
             doc
               .fillColor(COLORS.muted)
               .font('Helvetica')
-              .fontSize(8.8)
-              .text(subParts.join('   |   '), PAGE_MARGIN_X + 10, doc.y + 0.4, {
+              .fontSize(8.7 * bodyScale)
+              .text(subParts.join('   |   '), PAGE_MARGIN_X + 10, doc.y + 0.3, {
                 width: contentWidth - 10,
               });
           }
-          doc.moveDown(0.22);
+          doc.moveDown(0.18 * scale);
         });
       }
 
       // 6. Certifications & Achievements
-      drawSectionHeader(doc, 'Certifications & Achievements', contentWidth);
+      drawSectionHeader(doc, 'Certifications & Achievements', contentWidth, scale);
       getResumeCertifications(config).forEach((cert) => {
         const rowY = doc.y;
         const dateText = cert.date ? String(cert.date).trim() : '';
         const linkText = cert.url ? 'View Certificate' : '';
         const sepText = linkText && dateText ? '  |  ' : '';
 
-        const dateW = dateText ? doc.font('Helvetica-Bold').fontSize(8.6).widthOfString(dateText) : 0;
-        const sepW = sepText ? doc.font('Helvetica').fontSize(8.6).widthOfString(sepText) : 0;
-        const linkW = linkText ? doc.font('Helvetica-Bold').fontSize(8.6).widthOfString(linkText) : 0;
+        const rightSize = 8.55 * bodyScale;
+        const titleSize = 9.05 * bodyScale;
+
+        const dateW = dateText ? doc.font('Helvetica-Bold').fontSize(rightSize).widthOfString(dateText) : 0;
+        const sepW = sepText ? doc.font('Helvetica').fontSize(rightSize).widthOfString(sepText) : 0;
+        const linkW = linkText ? doc.font('Helvetica-Bold').fontSize(rightSize).widthOfString(linkText) : 0;
         const totalRightW = linkW + sepW + dateW;
         const rightStartX = PAGE_MARGIN_X + contentWidth - totalRightW;
+        const leftWidth = Math.max(140, contentWidth - 4 - totalRightW - 10);
 
         if (linkText) {
           doc
             .fillColor(COLORS.link)
             .font('Helvetica-Bold')
-            .fontSize(8.6)
+            .fontSize(rightSize)
             .text(linkText, rightStartX, rowY, {
               width: linkW + 2,
               underline: true,
@@ -733,7 +758,7 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
           doc
             .fillColor(COLORS.muted)
             .font('Helvetica')
-            .fontSize(8.6)
+            .fontSize(rightSize)
             .text(sepText, rightStartX + linkW, rowY, {
               width: sepW + 2,
               lineBreak: false,
@@ -743,7 +768,7 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
           doc
             .fillColor(COLORS.muted)
             .font('Helvetica-Bold')
-            .fontSize(8.6)
+            .fontSize(rightSize)
             .text(dateText, rightStartX + linkW + sepW, rowY, {
               width: dateW + 4,
               lineBreak: false,
@@ -753,18 +778,30 @@ export const buildCvPdfBuffer = ({ config, projects, skills, experiences, educat
         doc
           .fillColor(COLORS.heading)
           .font('Helvetica-Bold')
-          .fontSize(9.15)
+          .fontSize(titleSize)
           .text(cert.title, PAGE_MARGIN_X + 4, rowY, {
-            width: contentWidth - 4 - totalRightW - 10,
+            width: leftWidth,
           });
-        doc.moveDown(0.18);
+        doc.moveDown(0.16 * scale);
       });
 
+      pageCount = doc.bufferedPageRange().count;
       doc.end();
     } catch (error) {
       reject(error);
     }
   });
+
+export const buildCvPdfBuffer = async (data) => {
+  for (const scale of [1.0, 0.92, 0.84, 0.76]) {
+    const result = await renderCvDocument(data, scale);
+    if (result.pageCount === 1 || scale === 0.76) {
+      return result.buffer;
+    }
+  }
+  const fallback = await renderCvDocument(data, 0.76);
+  return fallback.buffer;
+};
 
 export const buildCvPdfStream = async (res, data, { inline = false } = {}) => {
   const pdfBuffer = await buildCvPdfBuffer(data);
